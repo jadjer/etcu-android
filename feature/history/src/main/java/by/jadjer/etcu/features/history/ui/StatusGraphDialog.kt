@@ -1,8 +1,6 @@
 package by.jadjer.etcu.features.history.ui
 
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -16,18 +14,19 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
-import by.jadjer.etcu.core.resources.R
 import by.jadjer.etcu.domain.model.telemetry.HistoryRecord
 import by.jadjer.etcu.domain.model.telemetry.SystemTelemetry
 import by.jadjer.etcu.ui.theme.ETCUTheme
-import java.text.SimpleDateFormat
-import java.util.Date
-import java.util.Locale
+import by.jadjer.etcu.ui.theme.LightDarkPreview
 
+/**
+ * Диалог истории показателя: открывается по тапу на строку телеметрии.
+ *
+ * Диалог держит только обвязку — разбор группы истории и запоминание селектора, —
+ * а легенда ([StatusGraphStats]) и сама кривая ([StatusGraph]) лежат в своих файлах.
+ */
 @Composable
 fun <T> StatusGraphDialog(
     title: String,
@@ -36,6 +35,8 @@ fun <T> StatusGraphDialog(
     onDismiss: () -> Unit,
 ) {
     Dialog(onDismissRequest = onDismiss) {
+        // Селектор приходит лямбдой из ViewModel-слоя и на каждой рекомпозиции новый,
+        // поэтому в запоминание уходит только сам group.selector.
         val selector = remember(group.selector) {
             { record: HistoryRecord<T> -> group.selector(record.data) }
         }
@@ -54,6 +55,12 @@ fun <T> StatusGraphDialog(
     }
 }
 
+/**
+ * Содержимое диалога без [Dialog]-обёртки — его же использует preview и тесты.
+ *
+ * «ОК» оставлена текстовой кнопкой в правом нижнем углу: это inline-подтверждение
+ * прочитанного, а не действие экрана, — полноширинная кнопка здесь раздувала бы диалог.
+ */
 @Composable
 fun <T> StatusGraphDialogContent(
     title: String,
@@ -66,13 +73,9 @@ fun <T> StatusGraphDialogContent(
     lastUpdate: Long = 0,
     onDismiss: () -> Unit,
 ) {
-    val minVal = remember(lastUpdate) { history.minOfOrNull(selector) ?: 0f }
-    val maxVal = remember(lastUpdate) { history.maxOfOrNull(selector) ?: 0f }
-
-    val timeFormat = remember { SimpleDateFormat("HH:mm:ss", Locale.getDefault()) }
-    val sessionStartStr = remember(startTime) {
-        if (startTime > 0) timeFormat.format(Date(startTime)) else "-"
-    }
+    // Экстремумы пересчитываются на обновление истории, а не на каждую рекомпозицию.
+    val minValue = remember(lastUpdate) { history.minOfOrNull(selector) ?: 0f }
+    val maxValue = remember(lastUpdate) { history.maxOfOrNull(selector) ?: 0f }
 
     Card(
         modifier = Modifier
@@ -86,75 +89,16 @@ fun <T> StatusGraphDialogContent(
                 .fillMaxWidth(),
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
-            Text(
-                text = title,
-                style = MaterialTheme.typography.titleLarge,
-                fontWeight = FontWeight.Bold,
-            )
-
-            if (startTime > 0) {
-                Text(
-                    text = stringResource(R.string.telemetry_session_started, sessionStartStr),
-                    style = MaterialTheme.typography.labelSmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-            }
+            StatusGraphHeader(title = title, startTime = startTime)
 
             Spacer(modifier = Modifier.height(8.dp))
 
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceEvenly,
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                // Min
-                Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                    Text(
-                        text = stringResource(R.string.label_min),
-                        style = MaterialTheme.typography.labelMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
-                    Text(
-                        text = "%.1f".format(minVal),
-                        style = MaterialTheme.typography.titleMedium,
-                        fontWeight = FontWeight.SemiBold,
-                    )
-                }
-
-                // Current
-                Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                    Row(verticalAlignment = Alignment.Bottom) {
-                        Text(
-                            text = value,
-                            style = MaterialTheme.typography.headlineMedium,
-                            color = MaterialTheme.colorScheme.primary,
-                            fontWeight = FontWeight.Bold,
-                        )
-                        if (unit.isNotEmpty()) {
-                            Text(
-                                text = stringResource(R.string.unit_format, unit),
-                                style = MaterialTheme.typography.bodyLarge,
-                                modifier = Modifier.padding(bottom = 4.dp),
-                                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            )
-                        }
-                    }
-                }
-
-                // Max
-                Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                    Text(
-                        text = stringResource(R.string.label_max),
-                        style = MaterialTheme.typography.labelMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
-                    Text(
-                        text = "%.1f".format(maxVal),
-                        style = MaterialTheme.typography.titleMedium,
-                        fontWeight = FontWeight.SemiBold,
-                    )
-                }
-            }
+            StatusGraphStats(
+                minValue = minValue,
+                value = value,
+                unit = unit,
+                maxValue = maxValue,
+            )
 
             Spacer(modifier = Modifier.height(16.dp))
 
@@ -180,7 +124,7 @@ fun <T> StatusGraphDialogContent(
     }
 }
 
-@Preview(showBackground = true)
+@LightDarkPreview
 @Composable
 private fun StatusGraphDialogPreview() {
     val now = System.currentTimeMillis()

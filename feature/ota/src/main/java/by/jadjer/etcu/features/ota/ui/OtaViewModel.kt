@@ -7,6 +7,8 @@ import by.jadjer.etcu.data.ble.BLEConstants
 import by.jadjer.etcu.domain.model.ota.OTAChunk
 import by.jadjer.etcu.domain.model.ota.OTAStatus
 import by.jadjer.etcu.domain.repository.BLERepository
+import by.jadjer.etcu.features.ota.domain.FirmwareRelease
+import by.jadjer.etcu.features.ota.domain.FirmwareVersion
 import by.jadjer.etcu.features.ota.domain.OTARepository
 import by.jadjer.etcu.domain.util.Resource
 import by.jadjer.etcu.domain.util.UiMessage
@@ -21,32 +23,6 @@ import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withTimeoutOrNull
 import kotlin.time.Duration.Companion.seconds
-
-sealed class OTAState {
-    data object Idle : OTAState()
-    data object CheckingUpdates : OTAState()
-    data class UpdateAvailable(
-        val currentVersion: String,
-        val latestVersion: String,
-        val description: String?,
-        val downloadUrl: String,
-        val size: Long,
-        val sha256: String,
-    ) : OTAState()
-
-    data object UpToDate : OTAState()
-    data class Downloading(val progress: Float) : OTAState()
-    data class Uploading(
-        val progress: Float,
-        val currentChunk: Int,
-        val totalChunks: Int,
-        val firmwareSize: Long,
-        val estimatedTimeMs: Long,
-    ) : OTAState()
-
-    data object Success : OTAState()
-    data class Error(val message: UiMessage) : OTAState()
-}
 
 class OtaViewModel(
     private val _bleRepository: BLERepository,
@@ -72,7 +48,8 @@ class OtaViewModel(
                     // Сообщение об ошибке остаётся на экране, пока пользователь его не увидит:
                     // сброс состояния при каждом изменении подключения его бы затирал.
                     return@onEach
-                } else if (!connState.isBusy) {
+                } else if (!connState.isBusy && !_state.value.isReleaseList) {
+                    // Список прошивок не требует подключения к устройству — не закрываем его.
                     resetOtaState()
                 }
             }
@@ -115,10 +92,9 @@ class OtaViewModel(
             when (val result = _otaRepository.getLatestRelease()) {
                 is Resource.Success -> {
                     val release = result.data
-                    val cleanRelease = release.version.removePrefix("v")
-                    val cleanCurrent = current.removePrefix("v").ifEmpty { UNKNOWN_VERSION }
+                    val currentVersion = current.ifEmpty { UNKNOWN_VERSION }
 
-                    if (isNewer(cleanRelease, cleanCurrent)) {
+                    if (FirmwareVersion.isNewer(release.version, currentVersion)) {
                         _state.value = OTAState.UpdateAvailable(
                             currentVersion = current,
                             latestVersion = release.version,
@@ -135,6 +111,36 @@ class OtaViewModel(
                 is Resource.Error -> _state.value = OTAState.Error(result.message)
             }
         }
+    }
+
+    /** Загружает все релизы с прошивками и показывает их списком. */
+    fun loadReleases() {
+        viewModelScope.launch {
+            _state.value = OTAState.LoadingReleases
+
+            when (val result = _otaRepository.getReleases()) {
+                is Resource.Success -> _state.value = OTAState.BrowsingReleases(
+                    currentVersion = _bleRepository.systemInfo.value.firmwareVersion,
+                    releases = result.data,
+                )
+
+                is Resource.Error -> _state.value = OTAState.Error(result.message)
+            }
+        }
+    }
+
+    /** Показывает выбранную из списка версию с её описанием и кнопкой установки. */
+    fun selectRelease(release: FirmwareRelease) {
+        if (_uploadJob?.isActive == true) return
+
+        _state.value = OTAState.UpdateAvailable(
+            currentVersion = _bleRepository.systemInfo.value.firmwareVersion,
+            latestVersion = release.version,
+            description = release.description,
+            downloadUrl = release.downloadUrl,
+            size = release.size,
+            sha256 = release.sha256,
+        )
     }
 
     fun startUpdate(url: String, size: Long, sha256: String) {
@@ -274,21 +280,8 @@ class OtaViewModel(
         return true
     }
 
-    private fun isNewer(latest: String, current: String): Boolean {
-        if (current == UNKNOWN_VERSION) return true
-
-        val latestParts = latest.split('.').mapNotNull { it.toIntOrNull() }
-        val currentParts = current.split('.').mapNotNull { it.toIntOrNull() }
-
-        val length = maxOf(latestParts.size, currentParts.size)
-        for (i in 0 until length) {
-            val l = latestParts.getOrNull(i) ?: 0
-            val c = currentParts.getOrNull(i) ?: 0
-            if (l > c) return true
-            if (l < c) return false
-        }
-        return false
-    }
+    private val OTAState.isReleaseList: Boolean
+        get() = (this is OTAState.BrowsingReleases) || (this is OTAState.LoadingReleases)
 
     private companion object {
         const val UNKNOWN_VERSION = "0.0.0"

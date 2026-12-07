@@ -4,6 +4,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -157,7 +158,10 @@ private fun MainScreenContent(
                 ) { showErrorsSheet = false }
             }
 
-            Row(modifier = Modifier.padding(innerPadding)) {
+            // Вложенные экраны (OTA, калибровка) строятся на собственном Scaffold + TopAppBar.
+            // Без consumeWindowInsets они второй раз применяют системные инсеты — сверху
+            // появляется пустая полоса высотой со статус-бар.
+            Row(modifier = Modifier.padding(innerPadding).consumeWindowInsets(innerPadding)) {
                 if (useRail && !isFullscreenRoute) {
                     MainNavigationRail(
                         selectedRoute = currentRoute,

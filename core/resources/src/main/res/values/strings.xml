@@ -184,6 +184,7 @@
     <string name="error_servo_write">Servo data write error</string>
 
     <!-- OTA -->
+    <string name="btn_all_versions">All versions</string>
     <string name="btn_check_updates">Check for Updates</string>
     <string name="btn_done">Done</string>
     <string name="btn_download_install">Download and Install</string>
@@ -207,7 +208,11 @@
     <string name="ota_error_no_release">Release not found or .bin file missing</string>
     <string name="ota_error_system">System error: %s</string>
     <string name="ota_firmware_size">Firmware size: %1$.2f KB</string>
+    <string name="ota_loading_releases">Loading firmware list…</string>
+    <string name="ota_release_current">current</string>
     <string name="ota_release_notes">Release Notes</string>
+    <string name="ota_release_prerelease">beta</string>
+    <string name="ota_releases_title">Available firmware</string>
     <string name="ota_searching">Searching for new version…</string>
     <string name="ota_success">Update completed successfully!</string>
     <string name="ota_title">Firmware Update</string>

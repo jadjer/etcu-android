@@ -5,6 +5,7 @@ import by.jadjer.etcu.data.ble.BLEConstants
 import by.jadjer.etcu.domain.model.ble.ConnectionState
 import by.jadjer.etcu.features.ota.domain.FirmwareRelease
 import by.jadjer.etcu.domain.model.ota.OTAStatus
+import by.jadjer.etcu.domain.model.system.SystemInfo
 import by.jadjer.etcu.domain.util.Resource
 import by.jadjer.etcu.domain.util.UiMessage
 import by.jadjer.etcu.fakes.FakeBLERepository
@@ -128,6 +129,75 @@ class OtaViewModelTest {
         val state = viewModel.state.value
         assertTrue("Ожидалась ошибка, получено $state", state is OTAState.Error)
         assertEquals(R.string.ota_error_connection_lost, (state as OTAState.Error).message.resId)
+    }
+
+    @Test
+    fun `loadReleases shows every available firmware`() = runTest {
+        // Без подключения к устройству: список версий не должен зависеть от связи.
+        _ble.connectionState.value = ConnectionState.Disconnected
+        _ble.systemInfo.value = SystemInfo(firmwareVersion = "1.2.9")
+        _ota.releases = Resource.Success(listOf(release("v1.3.0"), release("v1.2.9")))
+
+        val viewModel = createViewModel()
+        viewModel.loadReleases()
+        advanceUntilIdle()
+
+        val state = viewModel.state.value
+        assertTrue("Ожидался список прошивок, получено $state", state is OTAState.BrowsingReleases)
+        state as OTAState.BrowsingReleases
+        assertEquals("1.2.9", state.currentVersion)
+        assertEquals(listOf("v1.3.0", "v1.2.9"), state.releases.map { it.version })
+    }
+
+    @Test
+    fun `loadReleases reports error when list is unavailable`() = runTest {
+        _ble.connectionState.value = ConnectionState.Disconnected
+        _ota.releases = Resource.Error(UiMessage(R.string.ota_error_github_rate_limit))
+
+        val viewModel = createViewModel()
+        viewModel.loadReleases()
+        advanceUntilIdle()
+
+        val state = viewModel.state.value
+        assertTrue("Ожидалась ошибка, получено $state", state is OTAState.Error)
+        assertEquals(R.string.ota_error_github_rate_limit, (state as OTAState.Error).message.resId)
+    }
+
+    @Test
+    fun `selectRelease opens details of chosen version`() = runTest {
+        _ble.connectionState.value = ConnectionState.Disconnected
+        _ble.systemInfo.value = SystemInfo(firmwareVersion = "1.2.9")
+
+        val viewModel = createViewModel()
+        viewModel.selectRelease(release("v1.1.0"))
+
+        val state = viewModel.state.value
+        assertTrue("Ожидалось описание версии, получено $state", state is OTAState.UpdateAvailable)
+        state as OTAState.UpdateAvailable
+        assertEquals("v1.1.0", state.latestVersion)
+        assertEquals("1.2.9", state.currentVersion)
+        assertEquals(1_000L, state.size)
+        assertEquals(SHA, state.sha256)
+    }
+
+    @Test
+    fun `release list survives connection changes`() = runTest {
+        _ble.connectionState.value = ConnectionState.Disconnected
+        _ota.releases = Resource.Success(listOf(release("v1.3.0")))
+
+        val viewModel = createViewModel()
+        viewModel.loadReleases()
+        advanceUntilIdle()
+
+        _ble.connectionState.value = ConnectionState.Ready
+        advanceUntilIdle()
+        _ble.connectionState.value = ConnectionState.Disconnected
+        advanceUntilIdle()
+
+        assertTrue(
+            "Список прошивок не должен сбрасываться при потере связи",
+            viewModel.state.value is OTAState.BrowsingReleases,
+        )
     }
 
     private fun createViewModel() = OtaViewModel(_ble, _ota)

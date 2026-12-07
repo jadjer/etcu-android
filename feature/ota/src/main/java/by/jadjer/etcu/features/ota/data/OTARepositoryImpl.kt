@@ -20,41 +20,27 @@ class OTARepositoryImpl(
     },
 ) : OTARepository {
 
-    override suspend fun getLatestRelease(): Resource<FirmwareRelease> {
-        try {
-            val response = _http.get(NetworkConstants.latestReleaseUrl())
+    override suspend fun getLatestRelease(): Resource<FirmwareRelease> = request {
+        val response = _http.get(NetworkConstants.latestReleaseUrl())
+        response.errorOrNull()?.let { return@request it }
 
-            if (response.code !in (200..299)) {
-                return Resource.Error(
-                    if (response.code == 403 && response.rateLimitRemaining == "0") {
-                        UiMessage(R.string.ota_error_github_rate_limit)
-                    } else {
-                        UiMessage(R.string.ota_error_github_generic, listOf(response.code, response.body))
-                    }
-                )
-            }
+        val release = _json.decodeFromString<GitHubReleaseDTO>(response.body)
+        release.toFirmwareRelease()
+            ?.let { Resource.Success(it) }
+            ?: Resource.Error(UiMessage(R.string.ota_error_no_release))
+    }
 
-            val release = _json.decodeFromString<GitHubReleaseDTO>(response.body)
-            val asset = release.assets.findFirmwareAsset()
-                ?: return Resource.Error(UiMessage(R.string.ota_error_no_release))
+    override suspend fun getReleases(): Resource<List<FirmwareRelease>> = request {
+        val response = _http.get(NetworkConstants.releasesUrl())
+        response.errorOrNull()?.let { return@request it }
 
-            return Resource.Success(
-                FirmwareRelease(
-                    version = release.tagName,
-                    name = release.name,
-                    description = release.body,
-                    downloadUrl = asset.downloadUrl,
-                    size = asset.size,
-                    sha256 = asset.sha256OrEmpty()
-                )
-            )
-        } catch (e: CancellationException) {
-            throw e
-        } catch (e: Exception) {
-            return Resource.Error(
-                UiMessage(R.string.ota_error_network, listOf(e.message.orEmpty())),
-                e
-            )
+        val releases = _json.decodeFromString<List<GitHubReleaseDTO>>(response.body)
+            .mapNotNull { it.toFirmwareRelease() }
+
+        if (releases.isEmpty()) {
+            Resource.Error(UiMessage(R.string.ota_error_no_release))
+        } else {
+            Resource.Success(releases)
         }
     }
 
@@ -123,6 +109,49 @@ class OTARepositoryImpl(
                 e
             )
         }
+    }
+
+    /** Отсекает общую обработку ошибок, чтобы оба метода GitHub-API оставались короткими. */
+    private suspend fun <T> request(block: suspend () -> Resource<T>): Resource<T> =
+        try {
+            block()
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            Resource.Error(UiMessage(R.string.ota_error_network, listOf(e.message.orEmpty())), e)
+        }
+
+    private fun HttpGateway.Response.errorOrNull(): Resource.Error? =
+        if (code in (200..299)) {
+            null
+        } else {
+            Resource.Error(
+                if (code == 403 && rateLimitRemaining == "0") {
+                    UiMessage(R.string.ota_error_github_rate_limit)
+                } else {
+                    UiMessage(R.string.ota_error_github_generic, listOf(code, body))
+                }
+            )
+        }
+
+    /**
+     * Превращает релиз GitHub в прошивку. `null` — релиз не содержит файла прошивки
+     * (или это черновик) и в списке доступных версий ему не место.
+     */
+    private fun GitHubReleaseDTO.toFirmwareRelease(): FirmwareRelease? {
+        if (draft) return null
+
+        val asset = assets.findFirmwareAsset() ?: return null
+        return FirmwareRelease(
+            version = tagName,
+            name = name.ifBlank { tagName },
+            description = body,
+            downloadUrl = asset.downloadUrl,
+            size = asset.size,
+            sha256 = asset.sha256OrEmpty(),
+            publishedAt = publishedAt,
+            isPrerelease = prerelease,
+        )
     }
 
     /**

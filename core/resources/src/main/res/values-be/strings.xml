@@ -174,6 +174,7 @@
     <string name="error_servo_write">Памылка запісу дадзеных сервапрывада</string>
 
     <!-- OTA -->
+    <string name="btn_all_versions">Усе версіі</string>
     <string name="btn_check_updates">Праверыць абнаўленні</string>
     <string name="btn_done">Гатова</string>
     <string name="btn_download_install">Спампаваць і ўсталяваць</string>
@@ -197,7 +198,11 @@
     <string name="ota_error_no_release">Рэліз не знойдзены або адсутнічае .bin файл</string>
     <string name="ota_error_system">Сістэмная памылка: %s</string>
     <string name="ota_firmware_size">Памер прашыўкі: %1$.2f КБ</string>
+    <string name="ota_loading_releases">Загрузка спісу прашывак…</string>
+    <string name="ota_release_current">бягучая</string>
     <string name="ota_release_notes">Апісанне рэлізу</string>
+    <string name="ota_release_prerelease">бэта</string>
+    <string name="ota_releases_title">Даступныя прашыўкі</string>
     <string name="ota_searching">Пошук новай версіі…</string>
     <string name="ota_success">Абнаўленне паспяхова завершана!</string>
     <string name="ota_title">Абнаўленне прашыўкі</string>

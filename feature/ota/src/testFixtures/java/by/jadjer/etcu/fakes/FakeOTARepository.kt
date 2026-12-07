@@ -12,14 +12,23 @@ class FakeOTARepository : OTARepository {
     var release: Resource<FirmwareRelease> =
         Resource.Error(UiMessage(R.string.ota_error_no_release))
 
+    var releases: Resource<List<FirmwareRelease>> =
+        Resource.Error(UiMessage(R.string.ota_error_no_release))
+
     var firmware: Resource<ByteArray> =
         Resource.Error(UiMessage(R.string.ota_error_no_release))
 
     var lastExpectedSha256: String? = null
     var lastExpectedSize: Long? = null
     var downloadCalls = 0
+    var releasesCalls = 0
 
     override suspend fun getLatestRelease(): Resource<FirmwareRelease> = release
+
+    override suspend fun getReleases(): Resource<List<FirmwareRelease>> {
+        releasesCalls++
+        return releases
+    }
 
     override suspend fun downloadFirmware(
         url: String,
