@@ -9,12 +9,11 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.material3.LargeTopAppBar
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
-import androidx.compose.material3.TopAppBarScrollBehavior
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -30,23 +29,24 @@ import by.jadjer.etcu.ui.features.main.tone
 import by.jadjer.etcu.ui.theme.ETCUTheme
 
 /**
- * Верхняя панель: крупный заголовок, который сворачивается при прокрутке,
- * и «таблетка» состояния связи вместо простого текста.
+ * Верхняя панель: заголовок и «таблетка» состояния связи вместо простого текста.
  *
- * Цвет контейнера совпадает с фоном, поэтому панель не спорит с карточками,
- * а состояние видно по цветной точке и тональной подложке.
+ * Панель закреплена: она не сворачивается и не уезжает вместе с прокруткой контента,
+ * поэтому название приложения всегда видно сверху. Цвет контейнера совпадает с фоном,
+ * поэтому панель не спорит с карточками, а состояние видно по цветной точке
+ * и тональной подложке.
  */
 @Composable
 fun MainTopAppBar(
     connectionState: ConnectionState,
-    scrollBehavior: TopAppBarScrollBehavior,
     title: String = stringResource(R.string.app_name),
 ) {
-    LargeTopAppBar(
+    TopAppBar(
         title = {
             Text(
                 text = title,
-                style = MaterialTheme.typography.headlineMedium,
+                style = MaterialTheme.typography.titleLarge,
+                maxLines = 1,
             )
         },
         actions = {
@@ -55,10 +55,9 @@ fun MainTopAppBar(
                 modifier = Modifier.padding(end = 16.dp),
             )
         },
-        scrollBehavior = scrollBehavior,
         colors = TopAppBarDefaults.topAppBarColors(
             containerColor = MaterialTheme.colorScheme.background,
-            scrolledContainerColor = MaterialTheme.colorScheme.surfaceContainer,
+            scrolledContainerColor = MaterialTheme.colorScheme.background,
         ),
     )
 }

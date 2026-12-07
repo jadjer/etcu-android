@@ -17,7 +17,6 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -26,7 +25,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
@@ -131,19 +129,14 @@ private fun MainScreenContent(
 
     val errorCount by deviceViewModel.errorCount.collectAsStateWithLifecycle()
     var showErrorsSheet by remember { mutableStateOf(value = false) }
-    val scrollBehavior = TopAppBarDefaults.exitUntilCollapsedScrollBehavior()
 
     // От 600 dp навигация уезжает в боковую панель: телефон остаётся с нижней.
     BoxWithConstraints {
         val useRail = maxWidth >= 600.dp
 
         Scaffold(
-            modifier = Modifier.nestedScroll(scrollBehavior.nestedScrollConnection),
             topBar = {
-                MainTopAppBar(
-                    connectionState = connectionState,
-                    scrollBehavior = scrollBehavior,
-                )
+                MainTopAppBar(connectionState = connectionState)
             },
             bottomBar = {
                 if (!isFullscreenRoute && !useRail) {
