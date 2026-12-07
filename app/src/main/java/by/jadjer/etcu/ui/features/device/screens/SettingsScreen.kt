@@ -87,7 +87,7 @@ fun SettingsScreenContent(
     onCalibrateClick: () -> Unit,
 ) {
     AppList(spacing = 16.dp) {
-        item(key = "device_info") {
+        item(key = "device_info", contentType = CONTENT_DEVICE_INFO) {
             Spacer(Modifier.height(16.dp))
             DeviceInfoSection(systemInfo = systemInfo)
         }
@@ -96,7 +96,7 @@ fun SettingsScreenContent(
             ScreenTitle(stringResource(R.string.settings_control))
         }
 
-        item(key = "accel_settings") {
+        item(key = "accel_settings", contentType = CONTENT_ACCEL) {
             AcceleratorSettingsSection(
                 acceleratorMin = controlData.acceleratorMin,
                 acceleratorMax = controlData.acceleratorMax,
@@ -136,11 +136,21 @@ fun SettingsScreenContent(
     }
 }
 
-/** Секция списка настроек: разделитель сверху и содержимое отдельным элементом. */
+/**
+ * Секция списка настроек: разделитель сверху и содержимое отдельным элементом.
+ * `contentType` у разделителей общий — так Lazy-список переиспользует их слоты при прокрутке.
+ */
 private fun LazyListScope.dividedSection(key: String, content: @Composable () -> Unit) {
-    item(key = "${key}_divider") { HorizontalDivider() }
+    item(key = "${key}_divider", contentType = CONTENT_DIVIDER) { HorizontalDivider() }
     item(key = key) { content() }
 }
+
+private const val CONTENT_DIVIDER = "divider"
+private const val CONTENT_DEVICE_INFO = "device_info"
+private const val CONTENT_ACCEL = "accel"
+
+/** Режимы, которые пользователь выбирает вручную; CUSTOM — состояние, а не выбор. */
+private val SWITCHABLE_MODES = OperatingMode.entries.filter { it != OperatingMode.CUSTOM }
 
 @Composable
 private fun DeviceInfoSection(systemInfo: SystemInfo) {
@@ -173,7 +183,6 @@ private fun AcceleratorSettingsSection(
             currentMax = acceleratorMax,
             onRangeChange = onRangeChange,
             valueRange = ControlConstants.MIN_VALUE..ControlConstants.MAX_VALUE,
-            steps = ControlConstants.STEPS,
         )
     }
 }
@@ -208,7 +217,7 @@ private fun ServoSettingsSection(
         FlowRow(
             modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp),
         ) {
-            OperatingMode.entries.filter { it != OperatingMode.CUSTOM }.forEach { mode ->
+            SWITCHABLE_MODES.forEach { mode ->
                 FilterChip(
                     selected = operatingMode == mode,
                     onClick = { onModeChange(mode) },
@@ -223,7 +232,6 @@ private fun ServoSettingsSection(
             currentMax = servoMax,
             onRangeChange = onRangeChange,
             valueRange = ControlConstants.MIN_VALUE..ControlConstants.MAX_VALUE,
-            steps = ControlConstants.STEPS,
         )
     }
 }
@@ -286,7 +294,6 @@ private fun CruiseSettingsSection(
             currentMax = cruise.rpmMax,
             onRangeChange = onRpmChange,
             valueRange = TelemetryConstants.RPM_RANGE,
-            steps = 9999,
         )
         ControlRangeSlider(
             label = stringResource(R.string.cruise_speed_range),
@@ -294,7 +301,6 @@ private fun CruiseSettingsSection(
             currentMax = cruise.speedMax,
             onRangeChange = onSpeedChange,
             valueRange = TelemetryConstants.SPEED_RANGE,
-            steps = 249,
         )
     }
 }

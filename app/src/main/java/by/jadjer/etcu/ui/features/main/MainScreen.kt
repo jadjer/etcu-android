@@ -259,10 +259,21 @@ private fun MainTabContent(
     }
 }
 
-/** Переключение вкладки без накопления back stack. */
+/**
+ * Переключение вкладки: в стеке навигации всегда остаётся только текущая вкладка.
+ *
+ * Раньше под текущей вкладкой лежала стартовая (Ecu), поэтому системный «назад»
+ * перебрасывал на первую вкладку. Теперь стек состоит из одной вкладки, и «назад»
+ * закрывает приложение. Состояние каждой вкладки сохраняется и восстанавливается.
+ */
 private fun androidx.navigation.NavHostController.switchTab(route: String) {
+    if (currentDestination?.route == route) return
+
     navigate(route) {
-        popUpTo(ScreenItem.Ecu.route) { saveState = true }
+        popUpTo(graph.id) {
+            inclusive = true
+            saveState = true
+        }
         launchSingleTop = true
         restoreState = true
     }

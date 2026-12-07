@@ -23,6 +23,18 @@ import by.jadjer.etcu.R
 import by.jadjer.etcu.ui.theme.ETCUTheme
 import kotlin.math.roundToInt
 
+/**
+ * Ползунок диапазона для настроек.
+ *
+ * Дискретный режим Material3 (`steps > 0`) на каждый кадр рисует по точке-тику на каждый шаг:
+ * при шаге в единицу это 1000+ `drawCircle` за кадр у каждого ползунка (а у RPM — 10 000),
+ * из-за чего экран настроек заметно подтормаживает при прокрутке. Поэтому ползунок непрерывный,
+ * а точность задаётся округлением значений до [Int].
+ *
+ * Значения отдаются наружу по окончании перетаскивания: иначе каждое движение пальца уходит
+ * в `ViewModel`, переписывает настройки и рекомпозирует весь экран (десятки элементов) 60 раз
+ * в секунду, хотя запись в устройство всё равно дебаунсится.
+ */
 @Composable
 fun ControlRangeSlider(
     label: String,
@@ -31,25 +43,25 @@ fun ControlRangeSlider(
     onRangeChange: (Int, Int) -> Unit,
     modifier: Modifier = Modifier,
     valueRange: ClosedFloatingPointRange<Float> = 0f..1000f,
-    steps: Int = 0,
 ) {
-    // Состояние слайдера живёт здесь: пока пользователь тянет ползунки, внешние
-    // значения с устройства не должны дёргать бегунки.
-    val state = remember(steps, valueRange) {
+    val state = remember(valueRange) {
         RangeSliderState(
             currentMin.toFloat(),
             currentMax.toFloat(),
-            steps,
+            0,
             valueRange,
         )
     }
     var isDragging by remember { mutableStateOf(value = false) }
 
+    // Внешние значения (эхо с устройства) подтягиваем в бегунки, только когда пользователь их
+    // не тянет, и только при реальном расхождении — лишние записи в state тоже инвалидируют кадр.
     LaunchedEffect(currentMin, currentMax, isDragging) {
-        if (!isDragging) {
-            state.startValue = currentMin.toFloat()
-            state.endValue = currentMax.toFloat()
-        }
+        if (isDragging) return@LaunchedEffect
+        val start = currentMin.toFloat()
+        val end = currentMax.toFloat()
+        if (state.startValue != start) state.startValue = start
+        if (state.endValue != end) state.endValue = end
     }
 
     Column(
@@ -70,15 +82,21 @@ fun ControlRangeSlider(
             horizontalArrangement = Arrangement.spacedBy(12.dp),
         ) {
             ValueField(
-                value = currentMin.toFloat(),
+                value = state.startValue.roundToInt().toFloat(),
                 label = stringResource(R.string.label_min),
-                onValueChange = { onRangeChange(it.toInt(), currentMax) },
+                onValueChange = { newMin ->
+                    state.startValue = newMin
+                    onRangeChange(newMin.roundToInt(), state.endValue.roundToInt())
+                },
                 modifier = Modifier.weight(1f),
             )
             ValueField(
-                value = currentMax.toFloat(),
+                value = state.endValue.roundToInt().toFloat(),
                 label = stringResource(R.string.label_max),
-                onValueChange = { onRangeChange(currentMin, it.toInt()) },
+                onValueChange = { newMax ->
+                    state.endValue = newMax
+                    onRangeChange(state.startValue.roundToInt(), newMax.roundToInt())
+                },
                 modifier = Modifier.weight(1f),
             )
         }
@@ -86,10 +104,16 @@ fun ControlRangeSlider(
         RangeSlider(
             state = state,
             onValueChange = { range: ClosedFloatingPointRange<Float> ->
+                // Бегунки ведём локально: без обратного пути через ViewModel отклик
+                // на палец мгновенный, а экран не рекомпозируется на каждый кадр.
                 isDragging = true
-                onRangeChange(range.start.roundToInt(), range.endInclusive.roundToInt())
+                state.startValue = range.start
+                state.endValue = range.endInclusive
             },
-            onValueChangeFinished = { isDragging = false },
+            onValueChangeFinished = {
+                isDragging = false
+                onRangeChange(state.startValue.roundToInt(), state.endValue.roundToInt())
+            },
             modifier = Modifier.padding(horizontal = 4.dp),
         )
     }
