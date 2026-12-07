@@ -4,6 +4,7 @@ object MainNavRoutes {
 
     const val OTA = "ota"
     const val CALIBRATION = "calibration"
+    const val PID_TUNING = "pid_tuning"
 
     object Tabs {
         const val ECU = "ecu"

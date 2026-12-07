@@ -14,6 +14,7 @@ import by.jadjer.etcu.domain.model.control.Cruise
 import by.jadjer.etcu.domain.model.telemetry.TelemetryConstants
 import by.jadjer.etcu.ui.component.ControlRangeSlider
 import by.jadjer.etcu.ui.component.SectionHeader
+import by.jadjer.etcu.ui.component.SecondaryButton
 import by.jadjer.etcu.ui.component.ValueField
 
 /**
@@ -112,6 +113,13 @@ internal fun CruiseSettingsSection(
             currentMax = cruise.speedMax,
             onRangeChange = callbacks.onSpeedChange,
             valueRange = TelemetryConstants.SPEED_RANGE,
+        )
+
+        // Подбор живёт на отдельном экране: здесь только вход в него, чтобы случайным
+        // касанием нельзя было запустить запись коэффициентов в контроллер.
+        SecondaryButton(
+            text = stringResource(R.string.settings_cruise_autotune),
+            onClick = callbacks.onAutoTuneClick,
         )
     }
 }

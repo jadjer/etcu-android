@@ -82,6 +82,7 @@ dependencies {
     implementation(project(":feature:scan"))
     implementation(project(":feature:calibration"))
     implementation(project(":feature:permission"))
+    implementation(project(":feature:pid"))
 
     implementation(platform(libs.androidx.compose.bom))
     implementation(libs.androidx.activity.compose)

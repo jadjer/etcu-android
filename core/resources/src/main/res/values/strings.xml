@@ -271,4 +271,46 @@
     <string name="demo_mode_banner">Demo mode: data is simulated</string>
     <string name="demo_mode_exit">Exit</string>
     <string name="common_back">Back</string>
+
+    <!-- PID Auto-Tune -->
+    <string name="pid_title">PID Auto-Tune</string>
+    <string name="pid_status_title">Tuning status</string>
+    <string name="pid_phase_idle">Idle — tuner is off</string>
+    <string name="pid_phase_sending">Sending coefficients…</string>
+    <string name="pid_phase_awaiting_echo">Waiting for device confirmation…</string>
+    <string name="pid_phase_collecting">Collecting telemetry response…</string>
+    <string name="pid_phase_tuning">Recalculating coefficients…</string>
+    <string name="pid_phase_paused">Paused</string>
+    <string name="pid_phase_saving">Saving to device…</string>
+    <string name="pid_phase_converged">Optimal settings found</string>
+    <string name="pid_live_title">Live parameters</string>
+    <string name="pid_gains_title">Coefficients</string>
+    <string name="pid_gains_baseline">Base: P %1$.2f · I %2$.2f · D %3$.2f</string>
+    <string name="pid_metric_steady">Steady-state error</string>
+    <string name="pid_metric_overshoot">Overshoot</string>
+    <string name="pid_metric_oscillation">Oscillation</string>
+    <string name="pid_metric_iterations">Iterations</string>
+    <string name="pid_saved_title">Saved optimal settings</string>
+    <string name="pid_saved_empty">Nothing saved yet</string>
+    <string name="pid_saved_details">Saved %1$s · score %2$.3f</string>
+    <string name="pid_saved_time">Saved %1$s</string>
+    <string name="pid_btn_start">Start tuning</string>
+    <string name="pid_btn_stop">Stop</string>
+    <string name="pid_btn_save_current">Save current to device</string>
+    <string name="pid_btn_apply_optimal">Apply saved</string>
+    <string name="pid_btn_apply_baseline">Restore base</string>
+    <string name="pid_reason_damp">Damping oscillation</string>
+    <string name="pid_reason_overshoot">Reducing overshoot</string>
+    <string name="pid_reason_integral">Removing steady-state error</string>
+    <string name="pid_reason_speed_up">Speeding up response</string>
+    <string name="pid_freeze_not_ready">Device is not ready</string>
+    <string name="pid_freeze_cruise_inactive">Cruise control is not active</string>
+    <string name="pid_freeze_guard">Guard is active</string>
+    <string name="pid_freeze_brake">Brake is pressed</string>
+    <string name="pid_freeze_errors">Device reports errors</string>
+    <string name="pid_freeze_saturated">Output is saturated</string>
+    <string name="pid_freeze_no_echo">Device does not confirm writes</string>
+    <string name="pid_freeze_manual_override">Stopped: coefficients were changed manually</string>
+    <string name="pid_disclaimer">Tuning writes coefficients to the controller while cruise is active. Keep the road clear and be ready to stop.</string>
+    <string name="settings_cruise_autotune">PID auto-tune by telemetry</string>
 </resources>

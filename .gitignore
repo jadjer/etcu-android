@@ -7,12 +7,17 @@
 /.idea/workspace.xml
 /.idea/navEditor.xml
 /.idea/assetWizardSettings.xml
+/.idea/appInsightsSettings.xml
 .DS_Store
-/build
+# build/ в любом модуле, а не только в корне
+build/
 /captures
 .externalNativeBuild
 .cxx
 local.properties
+
+# Кэш и логи Kotlin-компилятора
+.kotlin/
 
 # Подпись release-сборки: ключи и пароли не должны попадать в git
 /keystore.properties

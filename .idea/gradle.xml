@@ -23,6 +23,7 @@
             <option value="$PROJECT_DIR$/feature/notifications" />
             <option value="$PROJECT_DIR$/feature/ota" />
             <option value="$PROJECT_DIR$/feature/permission" />
+            <option value="$PROJECT_DIR$/feature/pid" />
             <option value="$PROJECT_DIR$/feature/scan" />
           </set>
         </option>

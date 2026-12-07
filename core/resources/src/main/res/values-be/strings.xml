@@ -258,4 +258,46 @@
     <string name="demo_mode_banner">Дэма-рэжым: даныя імітуюцца</string>
     <string name="demo_mode_exit">Выйсці</string>
     <string name="common_back">Назад</string>
+
+    <!-- PID Auto-Tune -->
+    <string name="pid_title">Аўтападбор PID</string>
+    <string name="pid_status_title">Стан падбору</string>
+    <string name="pid_phase_idle">Чаканне — падбор выключаны</string>
+    <string name="pid_phase_sending">Адпраўка каэфіцыентаў…</string>
+    <string name="pid_phase_awaiting_echo">Чакаем пацверджання прылады…</string>
+    <string name="pid_phase_collecting">Збіраем водгук тэлеметрыі…</string>
+    <string name="pid_phase_tuning">Пералік каэфіцыентаў…</string>
+    <string name="pid_phase_paused">Пауза</string>
+    <string name="pid_phase_saving">Захаванне ў прыладу…</string>
+    <string name="pid_phase_converged">Аптымальныя налады знойдзены</string>
+    <string name="pid_live_title">Параметры ў рэальным часе</string>
+    <string name="pid_gains_title">Каэфіцыенты</string>
+    <string name="pid_gains_baseline">База: P %1$.2f · I %2$.2f · D %3$.2f</string>
+    <string name="pid_metric_steady">Усталяваная хібнасць</string>
+    <string name="pid_metric_overshoot">Перавышэнне</string>
+    <string name="pid_metric_oscillation">Ваганні</string>
+    <string name="pid_metric_iterations">Ітэрацыі</string>
+    <string name="pid_saved_title">Захаваныя аптымальныя налады</string>
+    <string name="pid_saved_empty">Пакуль нічога не захавана</string>
+    <string name="pid_saved_details">Захавана %1$s · якасць %2$.3f</string>
+    <string name="pid_saved_time">Захавана %1$s</string>
+    <string name="pid_btn_start">Запусціць падбор</string>
+    <string name="pid_btn_stop">Спыніць</string>
+    <string name="pid_btn_save_current">Захаваць бягучыя ў прыладзе</string>
+    <string name="pid_btn_apply_optimal">Прымяніць захаваныя</string>
+    <string name="pid_btn_apply_baseline">Вярнуць зыходныя</string>
+    <string name="pid_reason_damp">Гасім ваганні</string>
+    <string name="pid_reason_overshoot">Зніжаем перавышэнне</string>
+    <string name="pid_reason_integral">Прыбіраем усталяваную хібнасць</string>
+    <string name="pid_reason_speed_up">Паскараем водгук</string>
+    <string name="pid_freeze_not_ready">Прылада не гатовая</string>
+    <string name="pid_freeze_cruise_inactive">Круіз-кантроль не актыўны</string>
+    <string name="pid_freeze_guard">Актыўны засцярожнік (Guard)</string>
+    <string name="pid_freeze_brake">Нажаты тормаз</string>
+    <string name="pid_freeze_errors">Прылада паведамляе пра памылкі</string>
+    <string name="pid_freeze_saturated">Выхад рэгулятара ў насычэнні</string>
+    <string name="pid_freeze_no_echo">Прылада не пацвярджае запіс</string>
+    <string name="pid_freeze_manual_override">Спынена: каэфіцыенты зменены ўручную</string>
+    <string name="pid_disclaimer">Падбор запісвае каэфіцыенты ў кантролер пры актыўным круізе. Трымайце дарогу свабоднай і будзьце гатовыя спыніць падбор.</string>
+    <string name="settings_cruise_autotune">Аўтападбор PID па тэлеметрыі</string>
 </resources>

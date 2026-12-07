@@ -7,6 +7,7 @@ import by.jadjer.etcu.ETCUApplication
 import by.jadjer.etcu.features.calibration.CalibrationViewModel
 import by.jadjer.etcu.features.device.DeviceViewModel
 import by.jadjer.etcu.features.ota.ui.OtaViewModel
+import by.jadjer.etcu.features.pid.PidViewModel
 import by.jadjer.etcu.features.scan.ScanViewModel
 import by.jadjer.etcu.ui.shell.MainViewModel
 
@@ -34,6 +35,8 @@ object ViewModelFactory : ViewModelProvider.Factory {
                 container.bleRepository,
                 container.devicePreferences,
             )
+
+            PidViewModel::class.java -> PidViewModel(container.pidAutoTuner)
 
             else -> throw IllegalArgumentException("Unknown ViewModel class: ${modelClass.name}")
         } as T

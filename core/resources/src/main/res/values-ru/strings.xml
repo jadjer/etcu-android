@@ -258,4 +258,46 @@
     <string name="demo_mode_banner">Демо-режим: данные имитируются</string>
     <string name="demo_mode_exit">Выйти</string>
     <string name="common_back">Назад</string>
+
+    <!-- PID Auto-Tune -->
+    <string name="pid_title">Автоподбор PID</string>
+    <string name="pid_status_title">Состояние подбора</string>
+    <string name="pid_phase_idle">Ожидание — подбор выключен</string>
+    <string name="pid_phase_sending">Отправка коэффициентов…</string>
+    <string name="pid_phase_awaiting_echo">Ждём подтверждения устройства…</string>
+    <string name="pid_phase_collecting">Собираем отклик телеметрии…</string>
+    <string name="pid_phase_tuning">Пересчёт коэффициентов…</string>
+    <string name="pid_phase_paused">Пауза</string>
+    <string name="pid_phase_saving">Сохранение в устройство…</string>
+    <string name="pid_phase_converged">Оптимальные настройки найдены</string>
+    <string name="pid_live_title">Параметры в реальном времени</string>
+    <string name="pid_gains_title">Коэффициенты</string>
+    <string name="pid_gains_baseline">База: P %1$.2f · I %2$.2f · D %3$.2f</string>
+    <string name="pid_metric_steady">Установившаяся ошибка</string>
+    <string name="pid_metric_overshoot">Перерегулирование</string>
+    <string name="pid_metric_oscillation">Колебания</string>
+    <string name="pid_metric_iterations">Итерации</string>
+    <string name="pid_saved_title">Сохранённые оптимальные настройки</string>
+    <string name="pid_saved_empty">Пока ничего не сохранено</string>
+    <string name="pid_saved_details">Сохранено %1$s · качество %2$.3f</string>
+    <string name="pid_saved_time">Сохранено %1$s</string>
+    <string name="pid_btn_start">Запустить подбор</string>
+    <string name="pid_btn_stop">Остановить</string>
+    <string name="pid_btn_save_current">Сохранить текущие в устройстве</string>
+    <string name="pid_btn_apply_optimal">Применить сохранённые</string>
+    <string name="pid_btn_apply_baseline">Вернуть исходные</string>
+    <string name="pid_reason_damp">Гасим колебания</string>
+    <string name="pid_reason_overshoot">Снижаем перерегулирование</string>
+    <string name="pid_reason_integral">Убираем установившуюся ошибку</string>
+    <string name="pid_reason_speed_up">Ускоряем отклик</string>
+    <string name="pid_freeze_not_ready">Устройство не готово</string>
+    <string name="pid_freeze_cruise_inactive">Круиз-контроль не активен</string>
+    <string name="pid_freeze_guard">Активен предохранитель (Guard)</string>
+    <string name="pid_freeze_brake">Нажат тормоз</string>
+    <string name="pid_freeze_errors">Устройство сообщает об ошибках</string>
+    <string name="pid_freeze_saturated">Выход регулятора в насыщении</string>
+    <string name="pid_freeze_no_echo">Устройство не подтверждает запись</string>
+    <string name="pid_freeze_manual_override">Остановлено: коэффициенты изменены вручную</string>
+    <string name="pid_disclaimer">Подбор записывает коэффициенты в контроллер при активном круизе. Держите дорогу свободной и будьте готовы остановить подбор.</string>
+    <string name="settings_cruise_autotune">Автоподбор PID по телеметрии</string>
 </resources>

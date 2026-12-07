@@ -48,13 +48,18 @@ import by.jadjer.etcu.features.device.ui.ServoScreen
 import by.jadjer.etcu.features.device.ui.settings.SettingsScreen
 import by.jadjer.etcu.features.device.ui.SystemScreen
 import by.jadjer.etcu.features.ota.ui.OtaScreen
+import by.jadjer.etcu.features.pid.ui.PidScreen
 import by.jadjer.etcu.features.scan.ScanViewModel
 import by.jadjer.etcu.features.scan.ui.ScanScreen
 import by.jadjer.etcu.ui.navigation.ScreenItem
 import by.jadjer.etcu.ui.theme.ETCUTheme
 import by.jadjer.etcu.ui.util.statusText
 
-private val FULLSCREEN_ROUTES = setOf(MainNavRoutes.OTA, MainNavRoutes.CALIBRATION)
+private val FULLSCREEN_ROUTES = setOf(
+    MainNavRoutes.OTA,
+    MainNavRoutes.CALIBRATION,
+    MainNavRoutes.PID_TUNING,
+)
 
 @Composable
 fun MainScreen(viewModel: MainViewModel) {
@@ -185,6 +190,9 @@ private fun MainScreenContent(
                                     item = screen,
                                     deviceViewModel = deviceViewModel,
                                     onOtaClick = { navController.navigate(MainNavRoutes.OTA) },
+                                    onPidTuningClick = {
+                                        navController.navigate(MainNavRoutes.PID_TUNING)
+                                    },
                                 ) {
                                     navController.navigate(MainNavRoutes.CALIBRATION)
                                 }
@@ -199,6 +207,12 @@ private fun MainScreenContent(
 
                         composable(MainNavRoutes.CALIBRATION) {
                             CalibrationScreen(
+                                viewModel = viewModel(factory = ViewModelFactory),
+                            ) { navController.popBackStack() }
+                        }
+
+                        composable(MainNavRoutes.PID_TUNING) {
+                            PidScreen(
                                 viewModel = viewModel(factory = ViewModelFactory),
                             ) { navController.popBackStack() }
                         }
@@ -250,6 +264,7 @@ private fun MainTabContent(
     item: ScreenItem,
     deviceViewModel: DeviceViewModel,
     onOtaClick: () -> Unit,
+    onPidTuningClick: () -> Unit,
     onCalibrateClick: () -> Unit,
 ) {
     when (item) {
@@ -257,7 +272,8 @@ private fun MainTabContent(
         ScreenItem.Servo -> ServoScreen(deviceViewModel)
         ScreenItem.Cruise -> CruiseScreen(deviceViewModel)
         ScreenItem.System -> SystemScreen(deviceViewModel)
-        ScreenItem.Settings -> SettingsScreen(deviceViewModel, onOtaClick, onCalibrateClick)
+        ScreenItem.Settings ->
+            SettingsScreen(deviceViewModel, onOtaClick, onCalibrateClick, onPidTuningClick)
     }
 }
 

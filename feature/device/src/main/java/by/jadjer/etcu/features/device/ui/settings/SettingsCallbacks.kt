@@ -37,6 +37,7 @@ class CruiseCallbacks(
     val onSpeedChange: (Int, Int) -> Unit,
     val onLimiterUpChange: (Float) -> Unit,
     val onLimiterDownChange: (Float) -> Unit,
+    val onAutoTuneClick: () -> Unit,
 )
 
 /** Вкладка «Устройство»: действия с подключённым контроллером. */
@@ -68,9 +69,11 @@ internal fun rememberSettingsCallbacks(
     viewModel: DeviceViewModel,
     onOtaClick: () -> Unit,
     onCalibrateClick: () -> Unit,
+    onPidTuningClick: () -> Unit,
 ): SettingsCallbacks {
     val currentOtaClick by rememberUpdatedState(onOtaClick)
     val currentCalibrateClick by rememberUpdatedState(onCalibrateClick)
+    val currentPidTuningClick by rememberUpdatedState(onPidTuningClick)
 
     return remember(viewModel) {
         SettingsCallbacks(
@@ -85,6 +88,7 @@ internal fun rememberSettingsCallbacks(
                 onSpeedChange = viewModel::updateCruiseSpeedRange,
                 onLimiterUpChange = { value -> viewModel.updateCruiseLimiterUp(value.toInt()) },
                 onLimiterDownChange = { value -> viewModel.updateCruiseLimiterDown(value.toInt()) },
+                onAutoTuneClick = { currentPidTuningClick() },
             ),
             device = DeviceCallbacks(
                 onCalibrateClick = { currentCalibrateClick() },
@@ -105,6 +109,7 @@ internal val PreviewSettingsCallbacks = SettingsCallbacks(
         onSpeedChange = { _, _ -> },
         onLimiterUpChange = {},
         onLimiterDownChange = {},
+        onAutoTuneClick = {},
     ),
     device = DeviceCallbacks(onCalibrateClick = {}, onForgetClick = {}, onOtaClick = {}),
 )

@@ -13,7 +13,6 @@ import by.jadjer.etcu.domain.model.ota.OTAStatus
 import by.jadjer.etcu.domain.model.system.SystemInfo
 import by.jadjer.etcu.domain.model.system.SystemState
 import by.jadjer.etcu.domain.model.telemetry.AcceleratorTelemetry
-import by.jadjer.etcu.domain.model.telemetry.CruiseTelemetry
 import by.jadjer.etcu.domain.model.telemetry.ECUTelemetry
 import by.jadjer.etcu.domain.model.telemetry.ServoTelemetry
 import by.jadjer.etcu.domain.model.telemetry.SystemStatusTelemetry
@@ -69,6 +68,7 @@ class DemoBleRepository(
 
     private var _simulationJob: Job? = null
     private var _tick = 0
+    private val _cruiseSimulator = DemoCruiseSimulator()
 
     init {
         _historyRecorder.consume(_telemetry)
@@ -172,6 +172,7 @@ class DemoBleRepository(
 
     private fun startSimulation() {
         _tick = 0
+        _cruiseSimulator.reset()
 
         _simulationJob = _scope.launch {
             while (isActive && _connectionState.value.isReady) {
@@ -236,7 +237,10 @@ class DemoBleRepository(
                 hallB = 410 - ((position * 130) / 1000),
                 position = position,
             ),
-            cruise = CruiseTelemetry(),
+            cruise = _cruiseSimulator.tick(
+                deltaSeconds = TELEMETRY_INTERVAL.inWholeMilliseconds / 1000.0,
+                cruise = control.cruise,
+            ),
         )
     }
 

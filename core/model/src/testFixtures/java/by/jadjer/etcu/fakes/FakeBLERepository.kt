@@ -67,6 +67,9 @@ class FakeBLERepository : BLERepository {
 
     override fun sendControlData(data: ControlData) {
         sentControlData += data
+        // Устройство возвращает записанное значение — так же поступаем и в фейке,
+        // иначе цикл подбора не смог бы дождаться подтверждения записи.
+        controlData.value = data
     }
 
     override fun sendCalibrationData(data: CalibrationData) {

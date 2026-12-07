@@ -46,10 +46,16 @@ fun SettingsScreen(
     viewModel: DeviceViewModel,
     onOtaClick: () -> Unit,
     onCalibrateClick: () -> Unit,
+    onPidTuningClick: () -> Unit,
 ) {
     SettingsScreenContent(
         values = rememberSettingsValues(viewModel),
-        callbacks = rememberSettingsCallbacks(viewModel, onOtaClick, onCalibrateClick),
+        callbacks = rememberSettingsCallbacks(
+            viewModel = viewModel,
+            onOtaClick = onOtaClick,
+            onCalibrateClick = onCalibrateClick,
+            onPidTuningClick = onPidTuningClick,
+        ),
     )
 }
 

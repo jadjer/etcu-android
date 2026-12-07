@@ -30,7 +30,12 @@ interface BLERepository {
     fun autoConnect()
     fun forgetDevice()
     fun isBonded(): Boolean
+    /**
+     * Применяет настройки: контроллер использует их сразу и запоминает присланный payload.
+     * Отдельной команды сохранения в протоколе нет — запись и есть фиксация.
+     */
     fun sendControlData(data: ControlData)
+
     fun sendCalibrationData(data: CalibrationData)
     fun sendOtaChunk(chunk: OTAChunk)
 }
