@@ -4,7 +4,10 @@ import android.util.Log
 import by.jadjer.etcu.BuildConfig
 
 /**
- * Optimized logger that uses inline functions to avoid string allocation when logging is disabled.
+ * Логгер с ленивым сообщением, чтобы не аллоцировать строки, когда лог не нужен.
+ *
+ * Отладочные уровни пишутся только в debug-сборке, а ошибки — всегда: иначе в production
+ * не остаётся ни одного следа отказов BLE/OTA, и диагностика на устройстве невозможна.
  */
 object AppLogger {
     const val DEFAULT_TAG = "ETCU"
@@ -24,9 +27,12 @@ object AppLogger {
     }
 
     @JvmStatic
+    inline fun w(tag: String = DEFAULT_TAG, message: () -> String, throwable: Throwable? = null) {
+        Log.w(tag, message(), throwable)
+    }
+
+    @JvmStatic
     inline fun e(tag: String = DEFAULT_TAG, message: () -> String, throwable: Throwable? = null) {
-        if (BuildConfig.DEBUG) {
-            Log.e(tag, message(), throwable)
-        }
+        Log.e(tag, message(), throwable)
     }
 }

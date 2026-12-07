@@ -17,13 +17,11 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -35,36 +33,42 @@ import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import by.jadjer.etcu.R
+import by.jadjer.etcu.ui.component.AppScreen
 import java.util.regex.Pattern
 
 @Composable
-fun OtaScreen(viewModel: OtaViewModel) {
-    val state by viewModel.state.collectAsState()
+fun OtaScreen(viewModel: OtaViewModel, onBack: () -> Unit) {
+    val state by viewModel.state.collectAsStateWithLifecycle()
 
     OtaScreenContent(
         state = state,
+        onBack = onBack,
         onCheckUpdates = { viewModel.checkForUpdates() },
-        onStartUpdate = { url, size -> viewModel.startUpdate(url, size) }
-    )
+    ) { url, size, sha256 -> viewModel.startUpdate(url, size, sha256) }
 }
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun OtaScreenContent(
     state: OTAState,
+    onBack: () -> Unit,
     onCheckUpdates: () -> Unit,
-    onStartUpdate: (String, Long) -> Unit
+    onStartUpdate: (String, Long, String) -> Unit,
 ) {
+    AppScreen(
+        title = stringResource(R.string.ota_title),
+        onBack = onBack,
+    ) { padding ->
     Column(
         modifier = Modifier
             .fillMaxSize()
+            .padding(padding)
             .padding(24.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.Center
+        verticalArrangement = Arrangement.Center,
     ) {
-        Text(stringResource(R.string.ota_title), style = MaterialTheme.typography.headlineMedium)
-        Spacer(modifier = Modifier.height(32.dp))
+        Spacer(modifier = Modifier.height(16.dp))
 
         when (state) {
             OTAState.Idle -> {
@@ -82,13 +86,13 @@ fun OtaScreenContent(
             is OTAState.UpdateAvailable -> {
                 Text(
                     text = stringResource(R.string.ota_current_version, state.currentVersion),
-                    style = MaterialTheme.typography.bodyLarge
+                    style = MaterialTheme.typography.bodyLarge,
                 )
                 Text(
                     text = stringResource(R.string.ota_update_available, state.latestVersion),
                     style = MaterialTheme.typography.headlineSmall,
                     color = MaterialTheme.colorScheme.primary,
-                    modifier = Modifier.padding(top = 8.dp)
+                    modifier = Modifier.padding(top = 8.dp),
                 )
 
                 if (!state.description.isNullOrBlank()) {
@@ -96,7 +100,7 @@ fun OtaScreenContent(
                     Text(
                         text = stringResource(R.string.ota_release_notes),
                         style = MaterialTheme.typography.titleMedium,
-                        modifier = Modifier.align(Alignment.Start)
+                        modifier = Modifier.align(Alignment.Start),
                     )
                     Card(
                         modifier = Modifier
@@ -104,17 +108,17 @@ fun OtaScreenContent(
                             .heightIn(max = 200.dp)
                             .padding(top = 8.dp),
                         colors = CardDefaults.cardColors(
-                            containerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f)
-                        )
+                            containerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f),
+                        ),
                     ) {
                         Column(
                             modifier = Modifier
                                 .padding(12.dp)
-                                .verticalScroll(rememberScrollState())
+                                .verticalScroll(rememberScrollState()),
                         ) {
                             val annotatedString = buildAnnotatedString {
                                 val pattern =
-                                    Pattern.compile("(https?://[\\w\\d:#@%/;$()~_?+\\-=.&]*)")
+                                    Pattern.compile("(https?://[\\w:#@%/;$()~_?+\\-=.&]*)")
                                 val matcher = pattern.matcher(state.description)
                                 var lastIndex = 0
                                 while (matcher.find()) {
@@ -124,8 +128,8 @@ fun OtaScreenContent(
                                     withStyle(
                                         SpanStyle(
                                             color = MaterialTheme.colorScheme.primary,
-                                            textDecoration = TextDecoration.Underline
-                                        )
+                                            textDecoration = TextDecoration.Underline,
+                                        ),
                                     ) {
                                         append(url)
                                     }
@@ -136,7 +140,7 @@ fun OtaScreenContent(
                             }
                             Text(
                                 text = annotatedString,
-                                style = MaterialTheme.typography.bodyMedium
+                                style = MaterialTheme.typography.bodyMedium,
                             )
                         }
                     }
@@ -144,8 +148,8 @@ fun OtaScreenContent(
 
                 Spacer(modifier = Modifier.height(24.dp))
                 Button(
-                    onClick = { onStartUpdate(state.downloadUrl, state.size) },
-                    modifier = Modifier.fillMaxWidth()
+                    onClick = { onStartUpdate(state.downloadUrl, state.size, state.sha256) },
+                    modifier = Modifier.fillMaxWidth(),
                 ) {
                     Text(stringResource(R.string.btn_download_install))
                 }
@@ -156,12 +160,12 @@ fun OtaScreenContent(
                     imageVector = Icons.Default.CheckCircle,
                     contentDescription = null,
                     tint = MaterialTheme.colorScheme.primary,
-                    modifier = Modifier.size(64.dp)
+                    modifier = Modifier.size(64.dp),
                 )
                 Spacer(modifier = Modifier.height(16.dp))
                 Text(
                     stringResource(R.string.ota_up_to_date),
-                    style = MaterialTheme.typography.headlineSmall
+                    style = MaterialTheme.typography.headlineSmall,
                 )
                 Spacer(modifier = Modifier.height(24.dp))
                 Button(onClick = onCheckUpdates) {
@@ -173,13 +177,13 @@ fun OtaScreenContent(
                 Text(
                     stringResource(
                         R.string.ota_downloading_progress,
-                        (state.progress * 100).toInt()
-                    )
+                        (state.progress * 100).toInt(),
+                    ),
                 )
                 Spacer(modifier = Modifier.height(8.dp))
                 LinearProgressIndicator(
                     progress = { state.progress },
-                    modifier = Modifier.fillMaxWidth()
+                    modifier = Modifier.fillMaxWidth(),
                 )
             }
 
@@ -187,38 +191,38 @@ fun OtaScreenContent(
                 Text(
                     stringResource(
                         R.string.ota_uploading_progress,
-                        (state.progress * 100).toInt()
-                    )
+                        (state.progress * 100).toInt(),
+                    ),
                 )
                 Spacer(modifier = Modifier.height(8.dp))
                 LinearProgressIndicator(
                     progress = { state.progress },
-                    modifier = Modifier.fillMaxWidth()
+                    modifier = Modifier.fillMaxWidth(),
                 )
                 Spacer(modifier = Modifier.height(16.dp))
 
                 Column(
                     modifier = Modifier.fillMaxWidth(),
-                    verticalArrangement = Arrangement.spacedBy(4.dp)
+                    verticalArrangement = Arrangement.spacedBy(4.dp),
                 ) {
                     Text(
                         stringResource(R.string.ota_firmware_size, state.firmwareSize / 1024f),
-                        style = MaterialTheme.typography.bodyMedium
+                        style = MaterialTheme.typography.bodyMedium,
                     )
                     Text(
                         stringResource(R.string.ota_chunks_total, state.totalChunks),
-                        style = MaterialTheme.typography.bodyMedium
+                        style = MaterialTheme.typography.bodyMedium,
                     )
                     Text(
                         stringResource(R.string.ota_chunks_transferred, state.currentChunk),
-                        style = MaterialTheme.typography.bodyMedium
+                        style = MaterialTheme.typography.bodyMedium,
                     )
                     Text(
                         stringResource(
                             R.string.ota_chunks_remaining,
                             state.totalChunks - state.currentChunk
                         ),
-                        style = MaterialTheme.typography.bodyMedium
+                        style = MaterialTheme.typography.bodyMedium,
                     )
 
                     val seconds = (state.estimatedTimeMs / 1000) % 60
@@ -228,7 +232,7 @@ fun OtaScreenContent(
                     Text(
                         stringResource(R.string.ota_time_remaining, timeStr),
                         style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.colorScheme.primary
+                        color = MaterialTheme.colorScheme.primary,
                     )
                 }
             }
@@ -236,7 +240,7 @@ fun OtaScreenContent(
             OTAState.Success -> {
                 Text(
                     stringResource(R.string.ota_success),
-                    color = MaterialTheme.colorScheme.primary
+                    color = MaterialTheme.colorScheme.primary,
                 )
                 Spacer(modifier = Modifier.height(16.dp))
                 Button(onClick = onCheckUpdates) {
@@ -246,8 +250,8 @@ fun OtaScreenContent(
 
             is OTAState.Error -> {
                 Text(
-                    stringResource(R.string.ota_error_generic, state.message),
-                    color = MaterialTheme.colorScheme.error
+                    stringResource(state.message.resId, *state.message.args.toTypedArray()),
+                    color = MaterialTheme.colorScheme.error,
                 )
                 Spacer(modifier = Modifier.height(16.dp))
                 Button(onClick = onCheckUpdates) {
@@ -256,22 +260,23 @@ fun OtaScreenContent(
             }
         }
     }
+    }
 }
 
 @Preview(showBackground = true)
 @Composable
 fun OtaScreenPreview() {
-    MaterialTheme {
+    by.jadjer.etcu.ui.theme.ETCUTheme {
         OtaScreenContent(
+            onBack = {},
             state = OTAState.Uploading(
                 progress = 0.5f,
                 currentChunk = 50,
                 totalChunks = 100,
                 firmwareSize = 51200,
-                estimatedTimeMs = 5000
+                estimatedTimeMs = 5000,
             ),
             onCheckUpdates = {},
-            onStartUpdate = { _, _ -> }
-        )
+        ) { _, _, _ -> }
     }
 }

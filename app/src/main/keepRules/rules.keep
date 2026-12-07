@@ -4,7 +4,7 @@
 # For more details, see
 #   https://d.android.com/r/tools/r8/keep-rules
 
-# Keep Kotlin Serialization models
+# Kotlin-serialization модели (JSON релиза GitHub)
 -keepattributes *Annotation*, EnclosingMethod, Signature
 -keepclassmembers class ** {
     @kotlinx.serialization.Serializable *;
@@ -13,6 +13,3 @@
     *;
 }
 -keep class by.jadjer.etcu.domain.model.** { *; }
-
-# Keep DTOs if they are not explicitly marked but used by Retrofit/Serialization
--keep class by.jadjer.etcu.data.network.model.** { *; }

@@ -122,12 +122,12 @@ class BLEDataParserTest {
         val bytes = buffer.array()
         val result = _parser.parseSystemTelemetry(bytes)
 
-        assertEquals(true, result.status.isGuardActive)
-        assertEquals(false, result.status.isBrakeEnabled)
+        assertEquals(expected = true, result.status.isGuardActive)
+        assertEquals(expected = false, result.status.isBrakeEnabled)
         assertEquals(300, result.status.throttlePosition)
 
         // ECU
-        assertEquals(true, result.ecu.isConnected)
+        assertEquals(expected = true, result.ecu.isConnected)
         assertEquals(true, result.ecu.isStarted)
         assertEquals(false, result.ecu.isNeutral)
         assertEquals(3000, result.ecu.rpm)
@@ -174,7 +174,7 @@ class BLEDataParserTest {
             servoMin = 100,
             servoMax = 600,
             acceleratorMin = 150,
-            acceleratorMax = 850
+            acceleratorMax = 850,
         )
         val bytes = _parser.serializeControlData(data)
         val buffer = ByteBuffer.wrap(bytes).order(ByteOrder.LITTLE_ENDIAN)

@@ -24,7 +24,7 @@ fun Modifier.shimmer(): Modifier = composed {
         initialValue = -2 * size.width.toFloat(),
         targetValue = 2 * size.width.toFloat(),
         animationSpec = infiniteRepeatable(
-            animation = tween(1200)
+            animation = tween(1200),
         ),
         label = "shimmerX"
     )
@@ -40,7 +40,7 @@ fun Modifier.shimmer(): Modifier = composed {
                 shimmerColor,
             ),
             start = Offset(startOffsetX, 0f),
-            end = Offset(startOffsetX + size.width.toFloat(), size.height.toFloat())
+            end = Offset(startOffsetX + size.width.toFloat(), size.height.toFloat()),
         )
     ).onGloballyPositioned {
         size = it.size

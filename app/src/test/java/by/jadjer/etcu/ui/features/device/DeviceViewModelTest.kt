@@ -5,16 +5,10 @@ import by.jadjer.etcu.domain.model.control.ControlData
 import by.jadjer.etcu.domain.model.control.Cruise
 import by.jadjer.etcu.domain.model.control.OperatingMode
 import by.jadjer.etcu.domain.model.control.PID
-import by.jadjer.etcu.domain.model.system.SystemInfo
 import by.jadjer.etcu.domain.model.telemetry.SystemTelemetry
-import by.jadjer.etcu.domain.model.telemetry.TelemetryHistory
-import by.jadjer.etcu.domain.repository.BLERepository
-import io.mockk.every
-import io.mockk.mockk
-import io.mockk.verify
+import by.jadjer.etcu.fakes.FakeBLERepository
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
-import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.advanceTimeBy
@@ -23,6 +17,7 @@ import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.test.setMain
 import org.junit.After
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
 import kotlin.time.Duration.Companion.milliseconds
@@ -30,24 +25,13 @@ import kotlin.time.Duration.Companion.milliseconds
 @OptIn(ExperimentalCoroutinesApi::class)
 class DeviceViewModelTest {
 
-    private val _bleRepository = mockk<BLERepository>(relaxed = true)
+    private val _repository = FakeBLERepository()
     private lateinit var _viewModel: DeviceViewModel
-
-    private val _controlDataFlow = MutableStateFlow(ControlData())
-    private val _systemInfoFlow = MutableStateFlow(SystemInfo())
-    private val _telemetryFlow = MutableStateFlow(SystemTelemetry())
-    private val _historyFlow = MutableStateFlow(TelemetryHistory())
 
     @Before
     fun setUp() {
         Dispatchers.setMain(StandardTestDispatcher())
-
-        every { _bleRepository.controlData } returns _controlDataFlow
-        every { _bleRepository.systemInfo } returns _systemInfoFlow
-        every { _bleRepository.telemetry } returns _telemetryFlow
-        every { _bleRepository.history } returns _historyFlow
-
-        _viewModel = DeviceViewModel(_bleRepository)
+        _viewModel = DeviceViewModel(_repository)
     }
 
     @After
@@ -58,12 +42,11 @@ class DeviceViewModelTest {
     @Test
     fun `forgetDevice calls repository forgetDevice`() {
         _viewModel.forgetDevice()
-        verify { _bleRepository.forgetDevice() }
+        assertEquals(1, _repository.forgetCalls)
     }
 
     @Test
     fun `flows correctly reflect changes in repository`() = runTest {
-        // Collect flows to make sure they are active due to SharingStarted.WhileSubscribed
         backgroundScope.launch { _viewModel.controlData.collect {} }
         backgroundScope.launch { _viewModel.operatingMode.collect {} }
         backgroundScope.launch { _viewModel.errorCount.collect {} }
@@ -72,14 +55,10 @@ class DeviceViewModelTest {
         assertEquals(OperatingMode.CUSTOM, _viewModel.operatingMode.value)
         assertEquals(0, _viewModel.errorCount.value)
 
-        // Update upstream flows
-        val newControlData = ControlData(servoMax = 600) // 600 maps to OperatingMode.NORMAL
-        _controlDataFlow.value = newControlData
-        
-        val newTelemetry = SystemTelemetry() // empty errors
-        _telemetryFlow.value = newTelemetry
+        val newControlData = ControlData(servoMax = 600) // 600 соответствует NORMAL
+        _repository.controlData.value = newControlData
+        _repository.telemetry.value = SystemTelemetry()
 
-        // Advance time to allow stateIn to process
         advanceTimeBy(60.milliseconds)
 
         assertEquals(newControlData, _viewModel.controlData.value)
@@ -88,76 +67,104 @@ class DeviceViewModelTest {
     }
 
     @Test
-    fun `updateServoRange updates controlData and schedules repository call`() = runTest {
+    fun `updateServoRange sends new ranges after debounce`() = runTest {
         _viewModel.updateServoRange(10, 100)
-        
-        // Before delay
+
         advanceTimeBy((ControlConstants.UPDATE_DELAY_MS - 10).milliseconds)
-        verify(exactly = 0) { _bleRepository.sendControlData(any()) }
-        
-        // After delay
+        assertTrue("До истечения задержки запись не нужна", _repository.sentControlData.isEmpty())
+
         advanceTimeBy(20.milliseconds)
-        verify(exactly = 1) { _bleRepository.sendControlData(ControlData(servoMin = 10, servoMax = 100)) }
+        assertEquals(
+            listOf(ControlData(servoMin = 10, servoMax = 100)),
+            _repository.sentControlData,
+        )
     }
 
     @Test
-    fun `updateOperatingMode updates controlData and schedules repository call`() = runTest {
-        _viewModel.updateOperatingMode(OperatingMode.SPORT) // SPORT max is 900
-        
+    fun `updateOperatingMode sends the mode servo maximum`() = runTest {
+        _viewModel.updateOperatingMode(OperatingMode.SPORT) // максимум SPORT — 900
+
         advanceTimeBy((ControlConstants.UPDATE_DELAY_MS + 10).milliseconds)
-        verify(exactly = 1) { _bleRepository.sendControlData(ControlData(servoMax = 900)) }
+        assertEquals(listOf(ControlData(servoMax = 900)), _repository.sentControlData)
     }
 
     @Test
-    fun `updateAccRange updates controlData and schedules repository call`() = runTest {
+    fun `updateAccRange sends new ranges`() = runTest {
         _viewModel.updateAccRange(20, 200)
-        
+
         advanceTimeBy((ControlConstants.UPDATE_DELAY_MS + 10).milliseconds)
-        verify(exactly = 1) { _bleRepository.sendControlData(ControlData(acceleratorMin = 20, acceleratorMax = 200)) }
+        assertEquals(
+            listOf(ControlData(acceleratorMin = 20, acceleratorMax = 200)),
+            _repository.sentControlData
+        )
     }
 
     @Test
-    fun `updateCruisePID updates controlData and schedules repository call`() = runTest {
+    fun `updateCruisePID sends new coefficients`() = runTest {
         _viewModel.updateCruisePID(1f, 2f, 3f)
-        
+
         advanceTimeBy((ControlConstants.UPDATE_DELAY_MS + 10).milliseconds)
-        val expected = ControlData(cruise = Cruise(pid = PID(1f, 2f, 3f)))
-        verify(exactly = 1) { _bleRepository.sendControlData(expected) }
+        assertEquals(
+            listOf(ControlData(cruise = Cruise(pid = PID(1f, 2f, 3f)))),
+            _repository.sentControlData
+        )
     }
 
     @Test
-    fun `updateCruiseRPMRange updates controlData and schedules repository call`() = runTest {
+    fun `updateCruiseRPMRange sends new limits`() = runTest {
         _viewModel.updateCruiseRPMRange(1000, 4000)
-        
+
         advanceTimeBy((ControlConstants.UPDATE_DELAY_MS + 10).milliseconds)
-        val expected = ControlData(cruise = Cruise(rpmMin = 1000, rpmMax = 4000))
-        verify(exactly = 1) { _bleRepository.sendControlData(expected) }
+        assertEquals(
+            listOf(ControlData(cruise = Cruise(rpmMin = 1000, rpmMax = 4000))),
+            _repository.sentControlData
+        )
     }
 
     @Test
-    fun `updateCruiseSpeedRange updates controlData and schedules repository call`() = runTest {
+    fun `updateCruiseSpeedRange sends new limits`() = runTest {
         _viewModel.updateCruiseSpeedRange(30, 130)
-        
+
         advanceTimeBy((ControlConstants.UPDATE_DELAY_MS + 10).milliseconds)
-        val expected = ControlData(cruise = Cruise(speedMin = 30, speedMax = 130))
-        verify(exactly = 1) { _bleRepository.sendControlData(expected) }
+        assertEquals(
+            listOf(ControlData(cruise = Cruise(speedMin = 30, speedMax = 130))),
+            _repository.sentControlData
+        )
     }
 
     @Test
-    fun `updateCruiseLimiterUp updates controlData and schedules repository call`() = runTest {
+    fun `updateCruiseLimiterUp sends new value`() = runTest {
         _viewModel.updateCruiseLimiterUp(5)
-        
+
         advanceTimeBy((ControlConstants.UPDATE_DELAY_MS + 10).milliseconds)
-        val expected = ControlData(cruise = Cruise(limiterUp = 5))
-        verify(exactly = 1) { _bleRepository.sendControlData(expected) }
+        assertEquals(
+            listOf(ControlData(cruise = Cruise(limiterUp = 5))),
+            _repository.sentControlData
+        )
     }
 
     @Test
-    fun `updateCruiseLimiterDown updates controlData and schedules repository call`() = runTest {
+    fun `updateCruiseLimiterDown sends new value`() = runTest {
         _viewModel.updateCruiseLimiterDown(10)
-        
+
         advanceTimeBy((ControlConstants.UPDATE_DELAY_MS + 10).milliseconds)
-        val expected = ControlData(cruise = Cruise(limiterDown = 10))
-        verify(exactly = 1) { _bleRepository.sendControlData(expected) }
+        assertEquals(
+            listOf(ControlData(cruise = Cruise(limiterDown = 10))),
+            _repository.sentControlData
+        )
+    }
+
+    @Test
+    fun `rapid changes collapse into a single write`() = runTest {
+        _viewModel.updateServoRange(10, 100)
+        _viewModel.updateServoRange(20, 200)
+        _viewModel.updateServoRange(30, 300)
+
+        advanceTimeBy((ControlConstants.UPDATE_DELAY_MS + 10).milliseconds)
+
+        assertEquals(
+            listOf(ControlData(servoMin = 30, servoMax = 300)),
+            _repository.sentControlData
+        )
     }
 }

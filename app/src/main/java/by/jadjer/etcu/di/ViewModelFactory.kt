@@ -19,16 +19,22 @@ object ViewModelFactory : ViewModelProvider.Factory {
         val container = application.container
 
         return when (modelClass) {
-            MainViewModel::class.java -> MainViewModel(container.bleRepository)
+            MainViewModel::class.java -> MainViewModel(
+                container.bleRepository,
+                container.bleRepository,
+            )
             DeviceViewModel::class.java -> DeviceViewModel(container.bleRepository)
             ScanViewModel::class.java -> ScanViewModel(container.bleRepository)
             OtaViewModel::class.java -> OtaViewModel(
-                application,
                 container.bleRepository,
-                container.otaRepository
+                container.otaRepository,
             )
 
-            CalibrationViewModel::class.java -> CalibrationViewModel(container.bleRepository)
+            CalibrationViewModel::class.java -> CalibrationViewModel(
+                container.bleRepository,
+                container.devicePreferences,
+            )
+
             else -> throw IllegalArgumentException("Unknown ViewModel class: ${modelClass.name}")
         } as T
     }

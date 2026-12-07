@@ -8,7 +8,6 @@ import by.jadjer.etcu.domain.model.control.OperatingMode
 import by.jadjer.etcu.domain.model.control.PID
 import by.jadjer.etcu.domain.model.telemetry.SystemTelemetry
 import by.jadjer.etcu.domain.repository.BLERepository
-import kotlinx.coroutines.FlowPreview
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -23,7 +22,6 @@ import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import kotlin.time.Duration.Companion.milliseconds
 
-@OptIn(FlowPreview::class)
 class DeviceViewModel(private val _repository: BLERepository) : ViewModel() {
 
     val telemetry: StateFlow<SystemTelemetry> = _repository.telemetry
@@ -40,7 +38,7 @@ class DeviceViewModel(private val _repository: BLERepository) : ViewModel() {
         .stateIn(
             scope = viewModelScope,
             started = SharingStarted.WhileSubscribed(5000),
-            initialValue = OperatingMode.CUSTOM
+            initialValue = OperatingMode.CUSTOM,
         )
 
     val errorCount: StateFlow<Int> = telemetry
@@ -49,84 +47,71 @@ class DeviceViewModel(private val _repository: BLERepository) : ViewModel() {
         .stateIn(
             scope = viewModelScope,
             started = SharingStarted.WhileSubscribed(5000),
-            initialValue = 0
+            initialValue = 0,
         )
 
     private var _updateJob: Job? = null
+    private var _lastLocalEditAt = 0L
 
     init {
-        _repository.controlData.onEach { _controlData.value = it }.launchIn(viewModelScope)
+        _repository.controlData
+            .onEach { incoming ->
+                // Пока пользователь двигает ползунок, эхо старого значения от устройства
+                // не должно откатывать локальные правки обратно.
+                if (System.currentTimeMillis() - _lastLocalEditAt > ECHO_GUARD_MS) {
+                    _controlData.value = incoming
+                }
+            }
+            .launchIn(viewModelScope)
     }
 
     fun forgetDevice() {
         _repository.forgetDevice()
     }
 
-    fun updateServoRange(min: Int, max: Int) {
-        val updated = _controlData.value.copy(servoMin = min, servoMax = max)
-        _controlData.value = updated
-        scheduleUpdate(updated)
-    }
+    fun updateServoRange(min: Int, max: Int) =
+        updateControl { it.copy(servoMin = min, servoMax = max) }
 
     fun updateOperatingMode(mode: OperatingMode) {
-        mode.servoMax?.let { max ->
-            val updated = _controlData.value.copy(servoMax = max)
-            _controlData.value = updated
-            scheduleUpdate(updated)
-        }
+        mode.servoMax?.let { max -> updateControl { it.copy(servoMax = max) } }
     }
 
-    fun updateAccRange(min: Int, max: Int) {
-        val updated = _controlData.value.copy(acceleratorMin = min, acceleratorMax = max)
+    fun updateAccRange(min: Int, max: Int) =
+        updateControl { it.copy(acceleratorMin = min, acceleratorMax = max) }
+
+    fun updateCruisePID(p: Float, i: Float, d: Float) =
+        updateControl { it.copy(cruise = it.cruise.copy(pid = PID(p = p, i = i, d = d))) }
+
+    fun updateCruiseRPMRange(min: Int, max: Int) =
+        updateControl { it.copy(cruise = it.cruise.copy(rpmMin = min, rpmMax = max)) }
+
+    fun updateCruiseSpeedRange(min: Int, max: Int) =
+        updateControl { it.copy(cruise = it.cruise.copy(speedMin = min, speedMax = max)) }
+
+    fun updateCruiseLimiterUp(value: Int) =
+        updateControl { it.copy(cruise = it.cruise.copy(limiterUp = value)) }
+
+    fun updateCruiseLimiterDown(value: Int) =
+        updateControl { it.copy(cruise = it.cruise.copy(limiterDown = value)) }
+
+    /**
+     * Единая точка изменения настроек: локальное состояние обновляется сразу,
+     * а запись в устройство — с задержкой, чтобы не спамить GATT при перетаскивании.
+     */
+    private fun updateControl(transform: (ControlData) -> ControlData) {
+        val updated = transform(_controlData.value)
         _controlData.value = updated
-        scheduleUpdate(updated)
-    }
+        _lastLocalEditAt = System.currentTimeMillis()
 
-    fun updateCruisePID(p: Float, i: Float, d: Float) {
-        val updated = _controlData.value.copy(
-            cruise = _controlData.value.cruise.copy(pid = PID(p = p, i = i, d = d))
-        )
-        _controlData.value = updated
-        scheduleUpdate(updated)
-    }
-
-    fun updateCruiseRPMRange(min: Int, max: Int) {
-        val updated = _controlData.value.copy(
-            cruise = _controlData.value.cruise.copy(rpmMin = min, rpmMax = max)
-        )
-        _controlData.value = updated
-        scheduleUpdate(updated)
-    }
-
-    fun updateCruiseSpeedRange(min: Int, max: Int) {
-        val updated = _controlData.value.copy(
-            cruise = _controlData.value.cruise.copy(speedMin = min, speedMax = max)
-        )
-        _controlData.value = updated
-        scheduleUpdate(updated)
-    }
-
-    fun updateCruiseLimiterUp(left: Int) {
-        val updated = _controlData.value.copy(
-            cruise = _controlData.value.cruise.copy(limiterUp = left)
-        )
-        _controlData.value = updated
-        scheduleUpdate(updated)
-    }
-
-    fun updateCruiseLimiterDown(right: Int) {
-        val updated = _controlData.value.copy(
-            cruise = _controlData.value.cruise.copy(limiterDown = right)
-        )
-        _controlData.value = updated
-        scheduleUpdate(updated)
-    }
-
-    private fun scheduleUpdate(data: ControlData) {
         _updateJob?.cancel()
         _updateJob = viewModelScope.launch {
             delay(ControlConstants.UPDATE_DELAY_MS.milliseconds)
-            _repository.sendControlData(data)
+            _repository.sendControlData(updated)
         }
+    }
+
+    private companion object {
+        /** Окно, в течение которого эхо устройства игнорируется после локальной правки. */
+        const val ECHO_GUARD_MS = ControlConstants.UPDATE_DELAY_MS * 3
     }
 }

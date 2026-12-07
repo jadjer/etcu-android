@@ -1,37 +1,37 @@
 package by.jadjer.etcu.ui.features.scan
 
 import android.content.Intent
+import android.content.res.Configuration
 import android.provider.Settings
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Bluetooth
 import androidx.compose.material.icons.filled.Refresh
-import androidx.compose.material3.Button
-import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
-import androidx.compose.material3.ListItem
+import androidx.compose.material3.LoadingIndicator
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarDuration
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
-import androidx.compose.material3.TopAppBar
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
@@ -39,19 +39,28 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import by.jadjer.etcu.R
 import by.jadjer.etcu.domain.model.ble.DiscoveredDevice
-import by.jadjer.etcu.ui.features.main.toDisplayString
+import by.jadjer.etcu.ui.component.AppList
+import by.jadjer.etcu.ui.component.AppScreen
+import by.jadjer.etcu.ui.component.PrimaryButton
+import by.jadjer.etcu.ui.component.SectionHeader
+import by.jadjer.etcu.ui.component.TelemetryRowCard
+import by.jadjer.etcu.ui.features.main.statusText
+import by.jadjer.etcu.ui.theme.ETCUTheme
 
 @Composable
-fun ScanScreen(viewModel: ScanViewModel) {
-    val discoveredDevices by viewModel.discoveredDevices.collectAsState()
-    val connectionState by viewModel.connectionState.collectAsState()
-    val isScanning by viewModel.isScanning.collectAsState()
+fun ScanScreen(viewModel: ScanViewModel, onDemoClick: () -> Unit) {
+    val discoveredDevices by viewModel.discoveredDevices.collectAsStateWithLifecycle()
+    val connectionState by viewModel.connectionState.collectAsStateWithLifecycle()
+    val isScanning by viewModel.isScanning.collectAsStateWithLifecycle()
 
-    val connectionStatus = connectionState.toDisplayString()
+    val connectionStatus = connectionState.statusText()
 
     val snackbarHostState = remember { SnackbarHostState() }
 
@@ -63,10 +72,10 @@ fun ScanScreen(viewModel: ScanViewModel) {
     }
 
     LaunchedEffect(connectionState) {
-        if (connectionState.isError) {
+        if (connectionState.isFailed) {
             snackbarHostState.showSnackbar(
                 message = connectionStatus,
-                duration = SnackbarDuration.Short
+                duration = SnackbarDuration.Short,
             )
         }
     }
@@ -76,92 +85,85 @@ fun ScanScreen(viewModel: ScanViewModel) {
         isScanning = isScanning,
         snackbarHostState = snackbarHostState,
         onRefreshClick = { viewModel.startScanning() },
-        onDeviceClick = { device ->
-            viewModel.connect(device)
-        }
+        onDeviceClick = { device -> viewModel.connect(device) },
+        onDemoClick = onDemoClick,
     )
 }
 
-@OptIn(ExperimentalMaterial3Api::class)
+@OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 fun ScanScreenContent(
     discoveredDevices: List<DiscoveredDevice>,
     isScanning: Boolean,
     snackbarHostState: SnackbarHostState,
     onRefreshClick: () -> Unit,
-    onDeviceClick: (DiscoveredDevice) -> Unit
+    onDeviceClick: (DiscoveredDevice) -> Unit,
+    onDemoClick: () -> Unit,
 ) {
     val context = LocalContext.current
 
-    Scaffold(
+    AppScreen(
+        title = stringResource(R.string.scan_title),
         snackbarHost = { SnackbarHost(snackbarHostState) },
-        topBar = {
-            TopAppBar(
-                title = { Text(stringResource(R.string.scan_title)) },
-                actions = {
-                    IconButton(onClick = onRefreshClick) {
-                        Icon(
-                            Icons.Default.Refresh,
-                            contentDescription = stringResource(R.string.common_refresh)
-                        )
-                    }
-                }
-            )
-        }
-    ) { padding ->
-        Column(
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(padding)
-                .verticalScroll(rememberScrollState())
-        ) {
-            Column(
-                modifier = Modifier
-                    .weight(1f)
-                    .fillMaxWidth()
-            ) {
-                Text(
-                    stringResource(R.string.scan_controllers_detected),
-                    modifier = Modifier.padding(16.dp),
-                    style = MaterialTheme.typography.titleSmall
+        actions = {
+            IconButton(onClick = onRefreshClick) {
+                Icon(
+                    imageVector = Icons.Default.Refresh,
+                    contentDescription = stringResource(R.string.common_refresh),
                 )
+            }
+        },
+    ) { padding ->
+        AppList(modifier = Modifier.padding(padding)) {
+            item(key = "header") {
+                SectionHeader(stringResource(R.string.scan_controllers_detected))
+            }
 
-                if (discoveredDevices.isEmpty()) {
+            if (discoveredDevices.isEmpty()) {
+                item(key = "empty") {
                     Box(
                         modifier = Modifier
                             .fillMaxWidth()
-                            .padding(top = 32.dp),
-                        contentAlignment = Alignment.Center
+                            .heightIn(min = 96.dp),
+                        contentAlignment = Alignment.Center,
                     ) {
                         if (isScanning) {
-                            CircularProgressIndicator(modifier = Modifier.size(24.dp))
+                            LoadingIndicator(modifier = Modifier.size(28.dp))
                         } else {
                             Text(
-                                stringResource(R.string.scan_not_found),
-                                modifier = Modifier.padding(24.dp),
+                                text = stringResource(R.string.scan_not_found),
                                 style = MaterialTheme.typography.bodyMedium,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                textAlign = TextAlign.Center,
                             )
                         }
                     }
-                } else {
-                    discoveredDevices.forEach { device ->
-                        DeviceItem(device) { onDeviceClick(device) }
-                    }
+                }
+            } else {
+                items(items = discoveredDevices, key = { device -> device.macAddress }) { device ->
+                    DeviceItem(device) { onDeviceClick(device) }
                 }
             }
 
-            Button(
-                onClick = {
-                    val intent = Intent(Settings.ACTION_BLUETOOTH_SETTINGS)
-                    context.startActivity(intent)
-                },
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(16.dp)
-            ) {
-                Text(stringResource(R.string.btn_bluetooth_settings))
+            item(key = "demo_mode") {
+                TextButton(
+                    onClick = onDemoClick,
+                    modifier = Modifier.fillMaxWidth(),
+                ) {
+                    Text(stringResource(R.string.demo_mode_enter))
+                }
             }
+
+            item(key = "bluetooth_settings") {
+                PrimaryButton(
+                    text = stringResource(R.string.btn_bluetooth_settings),
+                    onClick = {
+                        context.startActivity(Intent(Settings.ACTION_BLUETOOTH_SETTINGS))
+                    },
+                )
+            }
+
+            item(key = "bottom_padding") { Spacer(Modifier.height(16.dp)) }
         }
     }
 }
@@ -169,28 +171,51 @@ fun ScanScreenContent(
 @Composable
 private fun DeviceItem(device: DiscoveredDevice, onClick: () -> Unit) {
     val deviceName = device.name.ifEmpty { stringResource(R.string.unknown) }
-    ListItem(
-        headlineContent = { Text(deviceName) },
-        supportingContent = {
+
+    TelemetryRowCard(onClick = onClick) {
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            modifier = Modifier.weight(1f),
+        ) {
+            Icon(
+                imageVector = Icons.Default.Bluetooth,
+                contentDescription = null,
+                modifier = Modifier.size(22.dp),
+                tint = MaterialTheme.colorScheme.primary,
+            )
+
+            Spacer(Modifier.width(12.dp))
+
             Column {
-                Text(device.macAddress)
-                if (device.rssi != 0) {
-                    Text(
-                        text = stringResource(R.string.scan_signal_info, device.rssi),
-                        style = MaterialTheme.typography.labelSmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
-                }
+                Text(
+                    text = deviceName,
+                    style = MaterialTheme.typography.bodyLarge,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
+                Text(
+                    text = device.macAddress,
+                    style = MaterialTheme.typography.labelMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
             }
-        },
-        trailingContent = {
-            if (device.rssi != 0) {
+        }
+
+        if (device.rssi != 0) {
+            Column(
+                horizontalAlignment = Alignment.End,
+                modifier = Modifier.padding(start = 8.dp),
+            ) {
                 SignalIcon(rssi = device.rssi)
+                Spacer(Modifier.height(4.dp))
+                Text(
+                    text = stringResource(R.string.scan_signal_info, device.rssi),
+                    style = MaterialTheme.typography.labelMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
             }
-        },
-        modifier = Modifier.clickable { onClick() }
-    )
-    HorizontalDivider()
+        }
+    }
 }
 
 @Composable
@@ -205,14 +230,15 @@ private fun SignalIcon(rssi: Int) {
     Box(
         modifier = Modifier
             .size(12.dp)
-            .background(color, shape = androidx.compose.foundation.shape.CircleShape)
+            .background(color, shape = CircleShape),
     )
 }
 
-@Preview(showBackground = true)
+@Preview(name = "Light", showBackground = true, uiMode = Configuration.UI_MODE_NIGHT_NO)
+@Preview(name = "Dark", showBackground = true, uiMode = Configuration.UI_MODE_NIGHT_YES)
 @Composable
 fun ScanScreenPreview() {
-    MaterialTheme {
+    ETCUTheme {
         ScanScreenContent(
             discoveredDevices = listOf(
                 DiscoveredDevice(
@@ -226,12 +252,12 @@ fun ScanScreenPreview() {
                     name = stringResource(R.string.unknown),
                     macAddress = "77:88:99:00:11:22",
                     rssi = -85,
-                )
+                ),
             ),
             isScanning = false,
             snackbarHostState = remember { SnackbarHostState() },
             onRefreshClick = {},
-            onDeviceClick = {}
-        )
+            onDeviceClick = {},
+        ) {}
     }
 }

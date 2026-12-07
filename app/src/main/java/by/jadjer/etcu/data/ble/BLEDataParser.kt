@@ -27,12 +27,8 @@ import java.nio.ByteBuffer
 import java.nio.ByteOrder
 
 class BLEDataParser {
-    fun parseControlData(bytes: ByteArray): ControlData {
-        if (bytes.size < CONTROL_DATA_SIZE) return ControlData()
-
-        return try {
-            val buffer = bytes.toLittleEndianBuffer()
-
+    fun parseControlData(bytes: ByteArray): ControlData =
+        parse(bytes, CONTROL_DATA_SIZE, ControlData()) { buffer ->
             ControlData(
                 cruise = buffer.parseCruise(),
                 servoMin = buffer.uShort,
@@ -40,50 +36,28 @@ class BLEDataParser {
                 acceleratorMin = buffer.uShort,
                 acceleratorMax = buffer.uShort,
             )
-        } catch (e: Exception) {
-            logError("parseControlData", e)
-            ControlData()
         }
-    }
 
-    fun parseCalibrationData(bytes: ByteArray): CalibrationData {
-        if (bytes.size < CALIBRATION_DATA_SIZE) return CalibrationData()
-
-        return try {
-            val buffer = bytes.toLittleEndianBuffer()
-
+    fun parseCalibrationData(bytes: ByteArray): CalibrationData =
+        parse(bytes, CALIBRATION_DATA_SIZE, CalibrationData()) { buffer ->
             CalibrationData(
                 hallA = CalibrationRange(min = buffer.uShort, max = buffer.uShort),
                 hallB = CalibrationRange(min = buffer.uShort, max = buffer.uShort),
-                servo = CalibrationRange(min = buffer.uShort, max = buffer.uShort)
+                servo = CalibrationRange(min = buffer.uShort, max = buffer.uShort),
             )
-        } catch (e: Exception) {
-            logError("parseCalibrationData", e)
-            CalibrationData()
         }
-    }
 
-    fun parseSystemInfo(bytes: ByteArray): SystemInfo {
-        if (bytes.size < SYSTEM_INFO_SIZE) return SystemInfo()
-
-        return try {
+    fun parseSystemInfo(bytes: ByteArray): SystemInfo =
+        parseBytes(bytes, SYSTEM_INFO_SIZE, SystemInfo()) { data ->
             SystemInfo(
-                buildDate = bytes.readString(0, INFO_STR_LEN),
-                boardVersion = bytes.readString(INFO_STR_LEN, INFO_STR_LEN),
-                firmwareVersion = bytes.readString(INFO_STR_LEN * 2, INFO_STR_LEN)
+                buildDate = data.readString(0, INFO_STR_LEN),
+                boardVersion = data.readString(INFO_STR_LEN, INFO_STR_LEN),
+                firmwareVersion = data.readString(INFO_STR_LEN * 2, INFO_STR_LEN),
             )
-        } catch (e: Exception) {
-            logError("parseSystemInfo", e)
-            SystemInfo()
         }
-    }
 
-    fun parseSystemTelemetry(bytes: ByteArray): SystemTelemetry {
-        if (bytes.size < TELEMETRY_SIZE) return SystemTelemetry()
-
-        return try {
-            val buffer = bytes.toLittleEndianBuffer()
-
+    fun parseSystemTelemetry(bytes: ByteArray): SystemTelemetry =
+        parse(bytes, TELEMETRY_SIZE, SystemTelemetry()) { buffer ->
             val isGuardActive = buffer.bool
             val isBrakeEnabled = buffer.bool
             val throttlePosition = buffer.uShort
@@ -100,18 +74,14 @@ class BLEDataParser {
                     isBrakeEnabled = isBrakeEnabled,
                     throttlePosition = throttlePosition,
                     systemState = systemState,
-                    activeErrors = activeErrors
+                    activeErrors = activeErrors,
                 ),
                 ecu = ecu,
                 servo = servo,
                 cruise = cruise,
-                accelerator = accelerator
+                accelerator = accelerator,
             )
-        } catch (e: Exception) {
-            logError("parseSystemTelemetry", e)
-            SystemTelemetry()
         }
-    }
 
     private fun ByteBuffer.parseCruise() = Cruise(
         pid = PID(p = float, i = float, d = float),
@@ -209,8 +179,35 @@ class BLEDataParser {
             .array()
     }
 
-    private fun logError(method: String, e: Exception) {
-        AppLogger.e("BLEDataParser", message = { "Error in $method" }, throwable = e)
+    /**
+     * Единая обработка пакетов: проверка длины, разбор и безопасный откат к значению по умолчанию.
+     * Раньше каждый метод повторял эту связку из шести строк самостоятельно.
+     */
+    private inline fun <T> parse(
+        bytes: ByteArray,
+        minSize: Int,
+        default: T,
+        block: (ByteBuffer) -> T,
+    ): T = parseBytes(bytes, minSize, default) { block(it.toLittleEndianBuffer()) }
+
+    private inline fun <T> parseBytes(
+        bytes: ByteArray,
+        minSize: Int,
+        default: T,
+        block: (ByteArray) -> T,
+    ): T {
+        if (bytes.size < minSize) return default
+
+        return try {
+            block(bytes)
+        } catch (e: Exception) {
+            AppLogger.e(
+                "BLEDataParser",
+                message = { "Пакет размером ${bytes.size} байт не разобран" },
+                throwable = e,
+            )
+            default
+        }
     }
 
     // Helper Extensions

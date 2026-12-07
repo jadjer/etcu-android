@@ -5,21 +5,15 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
+import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
@@ -34,66 +28,44 @@ import by.jadjer.etcu.domain.model.control.OperatingMode
 import by.jadjer.etcu.domain.model.control.PID
 import by.jadjer.etcu.domain.model.system.SystemInfo
 import by.jadjer.etcu.domain.model.telemetry.TelemetryConstants
+import by.jadjer.etcu.ui.component.AppList
 import by.jadjer.etcu.ui.component.ControlRangeSlider
+import by.jadjer.etcu.ui.component.DangerButton
+import by.jadjer.etcu.ui.component.PrimaryButton
+import by.jadjer.etcu.ui.component.ScreenTitle
+import by.jadjer.etcu.ui.component.SecondaryButton
+import by.jadjer.etcu.ui.component.SectionHeader
 import by.jadjer.etcu.ui.component.StatusRow
 import by.jadjer.etcu.ui.component.ValueField
 import by.jadjer.etcu.ui.features.device.DeviceViewModel
+import by.jadjer.etcu.ui.theme.ETCUTheme
 import by.jadjer.etcu.ui.util.labelResId
 
 @Composable
 fun SettingsScreen(
     viewModel: DeviceViewModel,
     onOtaClick: () -> Unit,
-    onCalibrateClick: () -> Unit
+    onCalibrateClick: () -> Unit,
 ) {
     val controlData by viewModel.controlData.collectAsStateWithLifecycle()
     val systemInfo by viewModel.systemInfo.collectAsStateWithLifecycle()
     val operatingMode by viewModel.operatingMode.collectAsStateWithLifecycle()
 
-    val onModeChange =
-        remember(viewModel) { { mode: OperatingMode -> viewModel.updateOperatingMode(mode) } }
-    val onAccRangeChange = remember(viewModel) {
-        { min: Float, max: Float ->
-            viewModel.updateAccRange(min = min.toInt(), max = max.toInt())
-        }
-    }
-    val onServoRangeChange = remember(viewModel) {
-        { min: Float, max: Float ->
-            viewModel.updateServoRange(min = min.toInt(), max = max.toInt())
-        }
-    }
-    val onCruisePidChange = remember(viewModel) {
-        { p: Float, i: Float, d: Float -> viewModel.updateCruisePID(p, i, d) }
-    }
-    val onCruiseRpmChange = remember(viewModel) {
-        { min: Float, max: Float -> viewModel.updateCruiseRPMRange(min.toInt(), max.toInt()) }
-    }
-    val onCruiseSpeedChange = remember(viewModel) {
-        { min: Float, max: Float -> viewModel.updateCruiseSpeedRange(min.toInt(), max.toInt()) }
-    }
-    val onCruiseLimiterUpChange = remember(viewModel) {
-        { value: Float -> viewModel.updateCruiseLimiterUp(value.toInt()) }
-    }
-    val onCruiseLimiterDownChange = remember(viewModel) {
-        { value: Float -> viewModel.updateCruiseLimiterDown(value.toInt()) }
-    }
-    val onForgetClick = remember(viewModel) { { viewModel.forgetDevice() } }
-
     SettingsScreenContent(
         controlData = controlData,
         systemInfo = systemInfo,
         operatingMode = operatingMode,
-        onModeChange = onModeChange,
-        onAccRangeChange = onAccRangeChange,
-        onServoRangeChange = onServoRangeChange,
-        onCruisePidChange = onCruisePidChange,
-        onCruiseRpmChange = onCruiseRpmChange,
-        onCruiseSpeedChange = onCruiseSpeedChange,
-        onCruiseLimiterUpChange = onCruiseLimiterUpChange,
-        onCruiseLimiterDownChange = onCruiseLimiterDownChange,
-        onForgetClick = onForgetClick,
+        onModeChange = viewModel::updateOperatingMode,
+        onAccRangeChange = viewModel::updateAccRange,
+        onServoRangeChange = viewModel::updateServoRange,
+        onCruisePidChange = viewModel::updateCruisePID,
+        onCruiseRpmChange = viewModel::updateCruiseRPMRange,
+        onCruiseSpeedChange = viewModel::updateCruiseSpeedRange,
+        onCruiseLimiterUpChange = { value -> viewModel.updateCruiseLimiterUp(value.toInt()) },
+        onCruiseLimiterDownChange = { value -> viewModel.updateCruiseLimiterDown(value.toInt()) },
+        onForgetClick = viewModel::forgetDevice,
         onOtaClick = onOtaClick,
-        onCalibrateClick = onCalibrateClick
+        onCalibrateClick = onCalibrateClick,
     )
 }
 
@@ -103,118 +75,105 @@ fun SettingsScreenContent(
     systemInfo: SystemInfo,
     operatingMode: OperatingMode,
     onModeChange: (OperatingMode) -> Unit,
-    onAccRangeChange: (Float, Float) -> Unit,
-    onServoRangeChange: (Float, Float) -> Unit,
+    onAccRangeChange: (Int, Int) -> Unit,
+    onServoRangeChange: (Int, Int) -> Unit,
     onCruisePidChange: (Float, Float, Float) -> Unit,
-    onCruiseRpmChange: (Float, Float) -> Unit,
-    onCruiseSpeedChange: (Float, Float) -> Unit,
+    onCruiseRpmChange: (Int, Int) -> Unit,
+    onCruiseSpeedChange: (Int, Int) -> Unit,
     onCruiseLimiterUpChange: (Float) -> Unit,
     onCruiseLimiterDownChange: (Float) -> Unit,
     onForgetClick: () -> Unit,
     onOtaClick: () -> Unit,
-    onCalibrateClick: () -> Unit
+    onCalibrateClick: () -> Unit,
 ) {
-    LazyColumn(
-        modifier = Modifier
-            .fillMaxSize()
-            .padding(horizontal = 16.dp),
-        verticalArrangement = Arrangement.spacedBy(16.dp)
-    ) {
+    AppList(spacing = 16.dp) {
         item(key = "device_info") {
             Spacer(Modifier.height(16.dp))
             DeviceInfoSection(systemInfo = systemInfo)
         }
 
-        item(key = "divider_1") { HorizontalDivider() }
-
-        item(key = "header_control") {
-            Text(
-                stringResource(R.string.settings_control),
-                style = MaterialTheme.typography.titleLarge
-            )
+        dividedSection("header_control") {
+            ScreenTitle(stringResource(R.string.settings_control))
         }
 
         item(key = "accel_settings") {
             AcceleratorSettingsSection(
                 acceleratorMin = controlData.acceleratorMin,
                 acceleratorMax = controlData.acceleratorMax,
-                onRangeChange = onAccRangeChange
+                onRangeChange = onAccRangeChange,
             )
         }
 
-        item(key = "divider_2") { HorizontalDivider() }
-
-        item(key = "servo_settings") {
+        dividedSection("servo_settings") {
             ServoSettingsSection(
                 servoMin = controlData.servoMin,
                 servoMax = controlData.servoMax,
                 operatingMode = operatingMode,
                 onModeChange = onModeChange,
-                onRangeChange = onServoRangeChange
+                onRangeChange = onServoRangeChange,
             )
         }
 
-        item(key = "divider_3") { HorizontalDivider() }
-
-        item(key = "cruise_settings") {
+        dividedSection("cruise_settings") {
             CruiseSettingsSection(
                 cruise = controlData.cruise,
                 onPidChange = onCruisePidChange,
                 onRpmChange = onCruiseRpmChange,
                 onSpeedChange = onCruiseSpeedChange,
                 onLimiterUpChange = onCruiseLimiterUpChange,
-                onLimiterDownChange = onCruiseLimiterDownChange
+                onLimiterDownChange = onCruiseLimiterDownChange,
             )
         }
 
-        item(key = "divider_4") { HorizontalDivider() }
-
-        item(key = "device_actions") {
+        dividedSection("device_actions") {
             DeviceActionsSection(
                 onCalibrateClick = onCalibrateClick,
                 onForgetClick = onForgetClick,
-                onOtaClick = onOtaClick
+                onOtaClick = onOtaClick,
             )
             Spacer(Modifier.height(16.dp))
         }
     }
 }
 
+/** Секция списка настроек: разделитель сверху и содержимое отдельным элементом. */
+private fun LazyListScope.dividedSection(key: String, content: @Composable () -> Unit) {
+    item(key = "${key}_divider") { HorizontalDivider() }
+    item(key = key) { content() }
+}
+
 @Composable
 private fun DeviceInfoSection(systemInfo: SystemInfo) {
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        Text(
-            stringResource(R.string.settings_device_info),
-            style = MaterialTheme.typography.titleLarge
-        )
+        ScreenTitle(stringResource(R.string.settings_device_info))
         StatusRow(
             label = stringResource(R.string.settings_board_version),
-            value = systemInfo.boardVersion.ifEmpty { stringResource(R.string.unknown) })
+            value = systemInfo.boardVersion.ifEmpty { stringResource(R.string.unknown) },
+        )
         StatusRow(
             label = stringResource(R.string.settings_build_date),
-            value = systemInfo.buildDate.ifEmpty { stringResource(R.string.unknown) })
+            value = systemInfo.buildDate.ifEmpty { stringResource(R.string.unknown) },
+        )
         StatusRow(
             label = stringResource(R.string.settings_firmware_version),
-            value = systemInfo.firmwareVersion.ifEmpty { "0.0.0" })
+            value = systemInfo.firmwareVersion.ifEmpty { "0.0.0" },
+        )
     }
 }
 
 @Composable
 private fun AcceleratorSettingsSection(
-    acceleratorMin: Int, acceleratorMax: Int, onRangeChange: (Float, Float) -> Unit
+    acceleratorMin: Int, acceleratorMax: Int, onRangeChange: (Int, Int) -> Unit,
 ) {
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        Text(
-            stringResource(R.string.settings_accel_settings),
-            style = MaterialTheme.typography.titleMedium
-        )
+        SectionHeader(stringResource(R.string.settings_accel_settings))
         ControlRangeSlider(
             label = stringResource(R.string.settings_accel_range),
             currentMin = acceleratorMin,
             currentMax = acceleratorMax,
             onRangeChange = onRangeChange,
             valueRange = ControlConstants.MIN_VALUE..ControlConstants.MAX_VALUE,
-            steps = ControlConstants.STEPS
+            steps = ControlConstants.STEPS,
         )
     }
 }
@@ -225,38 +184,36 @@ private fun ServoSettingsSection(
     servoMax: Int,
     operatingMode: OperatingMode,
     onModeChange: (OperatingMode) -> Unit,
-    onRangeChange: (Float, Float) -> Unit
+    onRangeChange: (Int, Int) -> Unit,
 ) {
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        Text(
-            stringResource(R.string.settings_servo_settings),
-            style = MaterialTheme.typography.titleMedium
-        )
+        SectionHeader(stringResource(R.string.settings_servo_settings))
         Row(
             modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.SpaceBetween,
-            verticalAlignment = Alignment.CenterVertically
+            verticalAlignment = Alignment.CenterVertically,
         ) {
             Text(
                 stringResource(R.string.settings_operating_mode),
-                style = MaterialTheme.typography.labelLarge
+                style = MaterialTheme.typography.labelLarge,
             )
             if (operatingMode == OperatingMode.CUSTOM) {
                 Text(
                     stringResource(operatingMode.labelResId),
                     style = MaterialTheme.typography.labelSmall,
-                    color = MaterialTheme.colorScheme.primary
+                    color = MaterialTheme.colorScheme.primary,
                 )
             }
         }
         FlowRow(
-            modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)
+            modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp),
         ) {
             OperatingMode.entries.filter { it != OperatingMode.CUSTOM }.forEach { mode ->
                 FilterChip(
                     selected = operatingMode == mode,
                     onClick = { onModeChange(mode) },
-                    label = { Text(stringResource(mode.labelResId)) })
+                    label = { Text(stringResource(mode.labelResId)) },
+                )
             }
         }
 
@@ -266,7 +223,7 @@ private fun ServoSettingsSection(
             currentMax = servoMax,
             onRangeChange = onRangeChange,
             valueRange = ControlConstants.MIN_VALUE..ControlConstants.MAX_VALUE,
-            steps = ControlConstants.STEPS
+            steps = ControlConstants.STEPS,
         )
     }
 }
@@ -275,54 +232,51 @@ private fun ServoSettingsSection(
 private fun CruiseSettingsSection(
     cruise: Cruise,
     onPidChange: (Float, Float, Float) -> Unit,
-    onRpmChange: (Float, Float) -> Unit,
-    onSpeedChange: (Float, Float) -> Unit,
+    onRpmChange: (Int, Int) -> Unit,
+    onSpeedChange: (Int, Int) -> Unit,
     onLimiterUpChange: (Float) -> Unit,
-    onLimiterDownChange: (Float) -> Unit
+    onLimiterDownChange: (Float) -> Unit,
 ) {
     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        Text(
-            stringResource(R.string.cruise_settings_title),
-            style = MaterialTheme.typography.titleMedium
-        )
+        SectionHeader(stringResource(R.string.cruise_settings_title))
 
         Row(
-            modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)
+            modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp),
         ) {
             ValueField(
                 value = cruise.pid.p,
                 label = stringResource(R.string.cruise_p),
                 onValueChange = { onPidChange(it, cruise.pid.i, cruise.pid.d) },
-                modifier = Modifier.weight(1f)
+                modifier = Modifier.weight(1f),
             )
             ValueField(
                 value = cruise.pid.i,
                 label = stringResource(R.string.cruise_i),
                 onValueChange = { onPidChange(cruise.pid.p, it, cruise.pid.d) },
-                modifier = Modifier.weight(1f)
+                modifier = Modifier.weight(1f),
             )
             ValueField(
                 value = cruise.pid.d,
                 label = stringResource(R.string.cruise_d),
                 onValueChange = { onPidChange(cruise.pid.p, cruise.pid.i, it) },
-                modifier = Modifier.weight(1f)
+                modifier = Modifier.weight(1f),
             )
         }
 
         Row(
-            modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)
+            modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp),
         ) {
             ValueField(
                 value = cruise.limiterDown.toFloat(),
                 label = stringResource(R.string.cruise_limiter_brake),
-                onValueChange = { onLimiterDownChange(it) },
-                modifier = Modifier.weight(1f)
+                onValueChange = onLimiterDownChange,
+                modifier = Modifier.weight(1f),
             )
             ValueField(
                 value = cruise.limiterUp.toFloat(),
                 label = stringResource(R.string.cruise_limiter_accel),
-                onValueChange = { onLimiterUpChange(it) },
-                modifier = Modifier.weight(1f)
+                onValueChange = onLimiterUpChange,
+                modifier = Modifier.weight(1f),
             )
         }
 
@@ -332,7 +286,7 @@ private fun CruiseSettingsSection(
             currentMax = cruise.rpmMax,
             onRangeChange = onRpmChange,
             valueRange = TelemetryConstants.RPM_RANGE,
-            steps = 9999
+            steps = 9999,
         )
         ControlRangeSlider(
             label = stringResource(R.string.cruise_speed_range),
@@ -340,49 +294,39 @@ private fun CruiseSettingsSection(
             currentMax = cruise.speedMax,
             onRangeChange = onSpeedChange,
             valueRange = TelemetryConstants.SPEED_RANGE,
-            steps = 249
+            steps = 249,
         )
     }
 }
 
 @Composable
 private fun DeviceActionsSection(
-    onCalibrateClick: () -> Unit, onForgetClick: () -> Unit, onOtaClick: () -> Unit
+    onCalibrateClick: () -> Unit, onForgetClick: () -> Unit, onOtaClick: () -> Unit,
 ) {
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        Text(
-            stringResource(R.string.settings_device_settings),
-            style = MaterialTheme.typography.titleLarge
-        )
-        Button(
+        ScreenTitle(stringResource(R.string.settings_device_settings))
+
+        PrimaryButton(
+            text = stringResource(R.string.btn_calibrate),
             onClick = onCalibrateClick,
-            modifier = Modifier.fillMaxWidth(),
-        ) {
-            Text(stringResource(R.string.btn_calibrate))
-        }
+        )
 
-        Button(
+        DangerButton(
+            text = stringResource(R.string.btn_forget),
             onClick = onForgetClick,
-            modifier = Modifier.fillMaxWidth(),
-            colors = ButtonDefaults.buttonColors(
-                containerColor = MaterialTheme.colorScheme.error
-            )
-        ) {
-            Text(stringResource(R.string.btn_forget))
-        }
+        )
 
-        OutlinedButton(
-            onClick = onOtaClick, modifier = Modifier.fillMaxWidth()
-        ) {
-            Text(stringResource(R.string.btn_check_updates))
-        }
+        SecondaryButton(
+            text = stringResource(R.string.btn_check_updates),
+            onClick = onOtaClick,
+        )
     }
 }
 
 @Preview(showBackground = true)
 @Composable
 fun SettingsScreenPreview() {
-    MaterialTheme {
+    ETCUTheme {
         SettingsScreenContent(
             controlData = ControlData(
                 cruise = Cruise(
@@ -400,7 +344,7 @@ fun SettingsScreenPreview() {
                 acceleratorMax = 850,
             ),
             systemInfo = SystemInfo(
-                boardVersion = "v2.1", buildDate = "2023-08-20", firmwareVersion = "1.2.3"
+                boardVersion = "v2.1", buildDate = "2023-08-20", firmwareVersion = "1.2.3",
             ),
             operatingMode = OperatingMode.NORMAL,
             onModeChange = {},
@@ -409,10 +353,10 @@ fun SettingsScreenPreview() {
             onCruisePidChange = { _, _, _ -> },
             onCruiseRpmChange = { _, _ -> },
             onCruiseSpeedChange = { _, _ -> },
-            onCruiseLimiterUpChange = { _ -> },
-            onCruiseLimiterDownChange = { _ -> },
+            onCruiseLimiterUpChange = {},
+            onCruiseLimiterDownChange = {},
             onForgetClick = {},
             onOtaClick = {},
-            onCalibrateClick = {})
+        ) {}
     }
 }

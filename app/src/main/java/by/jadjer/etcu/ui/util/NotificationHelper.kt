@@ -3,11 +3,13 @@ package by.jadjer.etcu.ui.util
 import android.annotation.SuppressLint
 import android.app.NotificationChannel
 import android.app.NotificationManager
+import android.app.PendingIntent
 import android.content.Context
+import android.content.Intent
 import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationManagerCompat
 import by.jadjer.etcu.R
-
+import by.jadjer.etcu.ui.MainActivity
 import java.util.concurrent.ConcurrentHashMap
 
 class NotificationHelper(private val context: Context) {
@@ -28,6 +30,16 @@ class NotificationHelper(private val context: Context) {
     private val notificationManager = NotificationManagerCompat.from(context)
     private val activeNotifications = ConcurrentHashMap<Int, String>()
 
+    /** Тап по любому оповещению возвращает пользователя в приложение. */
+    private val contentIntent: PendingIntent = PendingIntent.getActivity(
+        context,
+        0,
+        Intent(context, MainActivity::class.java).apply {
+            flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP
+        },
+        PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
+    )
+
     init {
         createNotificationChannels()
     }
@@ -36,17 +48,17 @@ class NotificationHelper(private val context: Context) {
         val alertsChannel = NotificationChannel(
             CHANNEL_ALERTS,
             context.getString(R.string.notif_channel_alerts),
-            NotificationManager.IMPORTANCE_HIGH
+            NotificationManager.IMPORTANCE_HIGH,
         ).apply {
-            description = "Critical vehicle and system alerts"
+            description = context.getString(R.string.notif_channel_alerts_desc)
         }
 
         val cruiseChannel = NotificationChannel(
             CHANNEL_CRUISE,
             context.getString(R.string.notif_channel_cruise),
-            NotificationManager.IMPORTANCE_DEFAULT
+            NotificationManager.IMPORTANCE_DEFAULT,
         ).apply {
-            description = "Cruise control status updates"
+            description = context.getString(R.string.notif_channel_cruise_desc)
         }
 
         val manager = context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
@@ -63,18 +75,33 @@ class NotificationHelper(private val context: Context) {
             .setSmallIcon(R.drawable.ic_throttle)
             .setContentTitle(title)
             .setContentText(message)
-            .setPriority(if (channelId == CHANNEL_ALERTS) NotificationCompat.PRIORITY_HIGH else NotificationCompat.PRIORITY_DEFAULT)
+            .setContentIntent(contentIntent)
+            .setOnlyAlertOnce(true)
+            .setPriority(
+                if (channelId == CHANNEL_ALERTS) {
+                    NotificationCompat.PRIORITY_HIGH
+                } else {
+                    NotificationCompat.PRIORITY_DEFAULT
+                },
+            )
 
         when (id) {
             NOTIF_ID_CRUISE_FAIL -> {
                 builder.setAutoCancel(true)
                 builder.setTimeoutAfter(15000)
             }
-            NOTIF_ID_ENGINE_TEMP, NOTIF_ID_SERVO_TEMP, NOTIF_ID_VOLTAGE, 
-            NOTIF_ID_CRUISE, NOTIF_ID_ECU_DISCONNECT, NOTIF_ID_SERVO_DISCONNECT -> {
+
+            NOTIF_ID_ENGINE_TEMP,
+            NOTIF_ID_SERVO_TEMP,
+            NOTIF_ID_VOLTAGE,
+            NOTIF_ID_CRUISE,
+            NOTIF_ID_ECU_DISCONNECT,
+            NOTIF_ID_SERVO_DISCONNECT,
+            -> {
                 builder.setAutoCancel(false)
                 builder.setOngoing(true)
             }
+
             else -> {
                 builder.setAutoCancel(true)
             }
@@ -84,7 +111,7 @@ class NotificationHelper(private val context: Context) {
             notificationManager.notify(id, builder.build())
             activeNotifications[id] = contentKey
         } catch (_: SecurityException) {
-            // Handle missing permission for Android 13+
+            // Разрешение POST_NOTIFICATIONS не выдано — молча пропускаем.
         }
     }
 

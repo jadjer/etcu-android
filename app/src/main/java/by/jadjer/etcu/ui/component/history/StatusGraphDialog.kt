@@ -33,7 +33,7 @@ fun <T> StatusGraphDialog(
     title: String,
     unit: String,
     group: HistoryGroup<T>,
-    onDismiss: () -> Unit
+    onDismiss: () -> Unit,
 ) {
     Dialog(onDismissRequest = onDismiss) {
         val selector = remember(group.selector) {
@@ -49,7 +49,7 @@ fun <T> StatusGraphDialog(
             valueRange = group.valueRange,
             startTime = group.history.firstOrNull()?.timestamp ?: 0L,
             lastUpdate = group.lastUpdate,
-            onDismiss = onDismiss
+            onDismiss = onDismiss,
         )
     }
 }
@@ -64,7 +64,7 @@ fun <T> StatusGraphDialogContent(
     valueRange: ClosedFloatingPointRange<Float>? = null,
     startTime: Long = 0,
     lastUpdate: Long = 0,
-    onDismiss: () -> Unit
+    onDismiss: () -> Unit,
 ) {
     val minVal = remember(lastUpdate) { history.minOfOrNull(selector) ?: 0f }
     val maxVal = remember(lastUpdate) { history.maxOfOrNull(selector) ?: 0f }
@@ -78,25 +78,25 @@ fun <T> StatusGraphDialogContent(
         modifier = Modifier
             .fillMaxWidth()
             .padding(16.dp),
-        shape = MaterialTheme.shapes.large
+        shape = MaterialTheme.shapes.large,
     ) {
         Column(
             modifier = Modifier
                 .padding(16.dp)
                 .fillMaxWidth(),
-            horizontalAlignment = Alignment.CenterHorizontally
+            horizontalAlignment = Alignment.CenterHorizontally,
         ) {
             Text(
                 text = title,
                 style = MaterialTheme.typography.titleLarge,
-                fontWeight = FontWeight.Bold
+                fontWeight = FontWeight.Bold,
             )
 
             if (startTime > 0) {
                 Text(
-                    text = "Session started at: $sessionStartStr",
+                    text = stringResource(R.string.telemetry_session_started, sessionStartStr),
                     style = MaterialTheme.typography.labelSmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }
 
@@ -105,19 +105,19 @@ fun <T> StatusGraphDialogContent(
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.SpaceEvenly,
-                verticalAlignment = Alignment.CenterVertically
+                verticalAlignment = Alignment.CenterVertically,
             ) {
                 // Min
                 Column(horizontalAlignment = Alignment.CenterHorizontally) {
                     Text(
                         text = stringResource(R.string.label_min),
                         style = MaterialTheme.typography.labelMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                     Text(
                         text = "%.1f".format(minVal),
                         style = MaterialTheme.typography.titleMedium,
-                        fontWeight = FontWeight.SemiBold
+                        fontWeight = FontWeight.SemiBold,
                     )
                 }
 
@@ -128,14 +128,14 @@ fun <T> StatusGraphDialogContent(
                             text = value,
                             style = MaterialTheme.typography.headlineMedium,
                             color = MaterialTheme.colorScheme.primary,
-                            fontWeight = FontWeight.Bold
+                            fontWeight = FontWeight.Bold,
                         )
                         if (unit.isNotEmpty()) {
                             Text(
                                 text = stringResource(R.string.unit_format, unit),
                                 style = MaterialTheme.typography.bodyLarge,
                                 modifier = Modifier.padding(bottom = 4.dp),
-                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
                             )
                         }
                     }
@@ -146,12 +146,12 @@ fun <T> StatusGraphDialogContent(
                     Text(
                         text = stringResource(R.string.label_max),
                         style = MaterialTheme.typography.labelMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                     Text(
                         text = "%.1f".format(maxVal),
                         style = MaterialTheme.typography.titleMedium,
-                        fontWeight = FontWeight.SemiBold
+                        fontWeight = FontWeight.SemiBold,
                     )
                 }
             }
@@ -165,14 +165,14 @@ fun <T> StatusGraphDialogContent(
                 lastUpdate = lastUpdate,
                 modifier = Modifier
                     .fillMaxWidth()
-                    .height(200.dp)
+                    .height(200.dp),
             )
 
             Spacer(modifier = Modifier.height(16.dp))
 
             TextButton(
                 onClick = onDismiss,
-                modifier = Modifier.align(Alignment.End)
+                modifier = Modifier.align(Alignment.End),
             ) {
                 Text(stringResource(android.R.string.ok))
             }
@@ -195,7 +195,6 @@ private fun StatusGraphDialogPreview() {
                 HistoryRecord(SystemTelemetry(), now + 2000),
             ),
             selector = { 2500f },
-            onDismiss = {}
-        )
+        ) {}
     }
 }

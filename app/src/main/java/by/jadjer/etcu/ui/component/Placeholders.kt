@@ -1,76 +1,44 @@
 package by.jadjer.etcu.ui.component
 
-import androidx.compose.foundation.layout.*
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.width
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import by.jadjer.etcu.ui.util.shimmer
 
+/** Скелетон строки показателя: та же карточка и те же габариты, что у готовой строки. */
 @Composable
 fun StatusRowPlaceholder() {
-    Card(
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(vertical = 4.dp),
-        colors = CardDefaults.cardColors(
-            containerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f)
-        )
-    ) {
-        Row(
-            modifier = Modifier
-                .padding(16.dp)
-                .fillMaxWidth(),
-            horizontalArrangement = Arrangement.SpaceBetween
-        ) {
-            Box(
-                modifier = Modifier
-                    .width(120.dp)
-                    .height(24.dp)
-                    .clip(MaterialTheme.shapes.small)
-                    .shimmer()
-            )
-            Box(
-                modifier = Modifier
-                    .width(60.dp)
-                    .height(24.dp)
-                    .clip(MaterialTheme.shapes.small)
-                    .shimmer()
-            )
-        }
-    }
+    TelemetryRowPlaceholder(labelWidth = 120.dp, valueWidth = 60.dp)
+}
+
+/** Скелетон строки-флага. Отличается только шириной «плашек». */
+@Composable
+fun StatusIndicatorPlaceholder() {
+    TelemetryRowPlaceholder(labelWidth = 140.dp, valueWidth = 80.dp)
 }
 
 @Composable
-fun StatusIndicatorPlaceholder() {
-    Card(
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(vertical = 4.dp)
-    ) {
-        Row(
+private fun TelemetryRowPlaceholder(labelWidth: Dp, valueWidth: Dp) {
+    TelemetryRowCard {
+        Box(
             modifier = Modifier
-                .padding(16.dp)
-                .fillMaxWidth(),
-            horizontalArrangement = Arrangement.SpaceBetween
-        ) {
-            Box(
-                modifier = Modifier
-                    .width(140.dp)
-                    .height(24.dp)
-                    .clip(MaterialTheme.shapes.small)
-                    .shimmer()
-            )
-            Box(
-                modifier = Modifier
-                    .width(80.dp)
-                    .height(24.dp)
-                    .clip(MaterialTheme.shapes.small)
-                    .shimmer()
-            )
-        }
+                .width(labelWidth)
+                .height(20.dp)
+                .clip(MaterialTheme.shapes.small)
+                .shimmer(),
+        )
+        Box(
+            modifier = Modifier
+                .width(valueWidth)
+                .height(20.dp)
+                .clip(MaterialTheme.shapes.small)
+                .shimmer(),
+        )
     }
 }

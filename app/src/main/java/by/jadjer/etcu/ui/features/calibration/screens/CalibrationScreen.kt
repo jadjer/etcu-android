@@ -19,75 +19,75 @@ import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import by.jadjer.etcu.R
 import by.jadjer.etcu.domain.model.calibration.CalibrationData
 import by.jadjer.etcu.domain.model.calibration.CalibrationRange
+import by.jadjer.etcu.ui.component.AppScreen
+import by.jadjer.etcu.ui.component.ScreenPadding
 import by.jadjer.etcu.ui.features.calibration.CalibrationUiState
 import by.jadjer.etcu.ui.features.calibration.CalibrationViewModel
 
 @Composable
 fun CalibrationScreen(
-    viewModel: CalibrationViewModel
+    viewModel: CalibrationViewModel,
+    onBack: () -> Unit,
 ) {
-    val uiState by viewModel.uiState.collectAsState()
+    val uiState by viewModel.uiState.collectAsStateWithLifecycle()
 
     CalibrationScreenContent(
         uiState = uiState,
+        onBack = onBack,
         onResetClick = viewModel::resetDetection,
         onSaveClick = viewModel::saveCalibration,
         onApplyDetected = viewModel::applyDetected,
         onHallAChange = viewModel::updateHallA,
         onHallBChange = viewModel::updateHallB,
-        onServoChange = viewModel::updateServo
+        onServoChange = viewModel::updateServo,
     )
 }
 
 @Composable
 fun CalibrationScreenContent(
     uiState: CalibrationUiState,
+    onBack: () -> Unit,
     onResetClick: () -> Unit,
     onSaveClick: () -> Unit,
     onApplyDetected: () -> Unit,
     onHallAChange: (Int, Int) -> Unit,
     onHallBChange: (Int, Int) -> Unit,
-    onServoChange: (Int, Int) -> Unit
+    onServoChange: (Int, Int) -> Unit,
 ) {
-    Column(
-        modifier = Modifier
-            .fillMaxSize()
-            .padding(16.dp)
-            .verticalScroll(rememberScrollState()),
-        verticalArrangement = Arrangement.spacedBy(16.dp)
-    ) {
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.SpaceBetween,
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            Text(
-                stringResource(R.string.cal_title),
-                style = MaterialTheme.typography.headlineMedium
-            )
-
+    AppScreen(
+        title = stringResource(R.string.cal_title),
+        onBack = onBack,
+        actions = {
             TextButton(onClick = onApplyDetected) {
                 Text(stringResource(R.string.cal_btn_apply_auto))
             }
-        }
+        },
+    ) { padding ->
+    Column(
+        modifier = Modifier
+            .fillMaxSize()
+            .padding(padding)
+            .verticalScroll(rememberScrollState())
+            .padding(horizontal = ScreenPadding, vertical = 12.dp),
+        verticalArrangement = Arrangement.spacedBy(16.dp),
+    ) {
 
         CalibrationGroup(
             title = stringResource(R.string.cal_hall_a),
             currentValue = uiState.hallA,
             detectedRange = uiState.detectedHallA,
             editingRange = uiState.editingCalibration.hallA,
-            onRangeChange = onHallAChange
+            onRangeChange = onHallAChange,
         )
 
         CalibrationGroup(
@@ -95,7 +95,7 @@ fun CalibrationScreenContent(
             currentValue = uiState.hallB,
             detectedRange = uiState.detectedHallB,
             editingRange = uiState.editingCalibration.hallB,
-            onRangeChange = onHallBChange
+            onRangeChange = onHallBChange,
         )
 
         CalibrationGroup(
@@ -103,29 +103,30 @@ fun CalibrationScreenContent(
             currentValue = uiState.servoPosition,
             detectedRange = null,
             editingRange = uiState.editingCalibration.servo,
-            onRangeChange = onServoChange
+            onRangeChange = onServoChange,
         )
 
         Spacer(modifier = Modifier.height(16.dp))
 
         Row(
             modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.spacedBy(8.dp)
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
         ) {
             OutlinedButton(
                 onClick = onResetClick,
-                modifier = Modifier.weight(1f)
+                modifier = Modifier.weight(1f),
             ) {
                 Text(stringResource(R.string.cal_btn_reset))
             }
 
             Button(
                 onClick = onSaveClick,
-                modifier = Modifier.weight(1f)
+                modifier = Modifier.weight(1f),
             ) {
                 Text(stringResource(R.string.cal_btn_save))
             }
         }
+    }
     }
 }
 
@@ -135,11 +136,11 @@ private fun CalibrationGroup(
     currentValue: Int,
     detectedRange: CalibrationRange?,
     editingRange: CalibrationRange,
-    onRangeChange: (Int, Int) -> Unit
+    onRangeChange: (Int, Int) -> Unit,
 ) {
     Column(
         modifier = Modifier.fillMaxWidth(),
-        verticalArrangement = Arrangement.spacedBy(8.dp)
+        verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {
         Text(title, style = MaterialTheme.typography.titleMedium)
 
@@ -147,26 +148,26 @@ private fun CalibrationGroup(
             text = stringResource(
                 R.string.cal_value_format,
                 stringResource(R.string.servo_position),
-                currentValue
+                currentValue,
             ),
-            style = MaterialTheme.typography.bodyLarge
+            style = MaterialTheme.typography.bodyLarge,
         )
 
-        detectedRange?.let {
+        detectedRange?.let { [min, max] ->
             Text(
                 text = stringResource(
                     R.string.cal_range_format,
                     stringResource(R.string.cal_detected),
-                    stringResource(R.string.cal_hall_format, it.min, it.max)
+                    stringResource(R.string.cal_hall_format, min, max),
                 ),
                 style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.primary
+                color = MaterialTheme.colorScheme.primary,
             )
         }
 
         Row(
             modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.spacedBy(8.dp)
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
         ) {
             OutlinedTextField(
                 value = editingRange.min.toString(),
@@ -176,7 +177,7 @@ private fun CalibrationGroup(
                 label = { Text(stringResource(R.string.cal_min)) },
                 modifier = Modifier.weight(1f),
                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
-                singleLine = true
+                singleLine = true,
             )
             OutlinedTextField(
                 value = editingRange.max.toString(),
@@ -186,7 +187,7 @@ private fun CalibrationGroup(
                 label = { Text(stringResource(R.string.cal_max)) },
                 modifier = Modifier.weight(1f),
                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
-                singleLine = true
+                singleLine = true,
             )
         }
         HorizontalDivider(modifier = Modifier.padding(vertical = 4.dp))
@@ -196,31 +197,31 @@ private fun CalibrationGroup(
 @Preview(showBackground = true)
 @Composable
 private fun CalibrationScreenPreview() {
-    MaterialTheme {
+    by.jadjer.etcu.ui.theme.ETCUTheme {
         CalibrationScreenContent(
+            onBack = {},
             uiState = CalibrationUiState(
                 currentCalibration = CalibrationData(
                     hallA = CalibrationRange(150, 850),
                     hallB = CalibrationRange(160, 840),
-                    servo = CalibrationRange(0, 1000)
+                    servo = CalibrationRange(0, 1000),
                 ),
                 editingCalibration = CalibrationData(
                     hallA = CalibrationRange(150, 850),
                     hallB = CalibrationRange(160, 840),
-                    servo = CalibrationRange(0, 1000)
+                    servo = CalibrationRange(0, 1000),
                 ),
                 detectedHallA = CalibrationRange(145, 855),
                 detectedHallB = CalibrationRange(155, 845),
                 hallA = 500,
                 hallB = 510,
-                servoPosition = 505
+                servoPosition = 505,
             ),
             onResetClick = {},
             onSaveClick = {},
             onApplyDetected = {},
             onHallAChange = { _, _ -> },
             onHallBChange = { _, _ -> },
-            onServoChange = { _, _ -> }
-        )
+        ) { _, _ -> }
     }
 }

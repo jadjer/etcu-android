@@ -9,12 +9,11 @@ import by.jadjer.etcu.domain.model.ota.OTAStatus
 import by.jadjer.etcu.domain.model.system.SystemInfo
 import by.jadjer.etcu.domain.model.telemetry.SystemTelemetry
 import by.jadjer.etcu.domain.model.telemetry.TelemetryHistory
-import kotlinx.coroutines.flow.SharedFlow
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.StateFlow
 
 interface BLERepository {
     val connectionState: StateFlow<ConnectionState>
-    val connectionDetail: StateFlow<String?>
     val isManualForget: StateFlow<Boolean>
     val controlData: StateFlow<ControlData>
     val calibrationData: StateFlow<CalibrationData>
@@ -23,7 +22,7 @@ interface BLERepository {
     val systemInfo: StateFlow<SystemInfo>
     val discoveredDevices: StateFlow<List<DiscoveredDevice>>
     val isScanning: StateFlow<Boolean>
-    val otaFeedback: SharedFlow<OTAStatus>
+    val otaFeedback: Flow<OTAStatus>
 
     fun startScan()
     fun stopScan()

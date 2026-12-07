@@ -1,11 +1,9 @@
 <resources>
     <string name="app_name" translatable="false">ETCU</string>
-    <string name="app_full_name" translatable="false">Electronic Throttle Control Unit</string>
 
     <!-- Navigation -->
     <string name="nav_ecu">ECU</string>
     <string name="nav_cruise">Cruise</string>
-    <string name="nav_ota" translatable="false">OTA</string>
     <string name="nav_servo">Servo</string>
     <string name="nav_settings">Settings</string>
     <string name="nav_system">System</string>
@@ -15,26 +13,20 @@
     <string name="ble_state_connected_discovering">Discovering…</string>
     <string name="ble_state_connecting">Connecting…</string>
     <string name="ble_state_disconnected">Offline</string>
-    <string name="ble_state_error_protocol">Protocol Error</string>
     <string name="ble_state_invalid_mac">Bad MAC</string>
     <string name="ble_state_ota_setup">OTA Setup…</string>
-    <string name="ble_state_bonding">Bonding…</string>
     <string name="ble_state_reading_settings">Settings…</string>
     <string name="ble_state_ready">Ready</string>
-    <string name="ble_state_scanning">Scanning…</string>
     <string name="ble_state_services_discovered">Checking…</string>
     <string name="ble_state_subscribed_reading_info">Reading Info…</string>
 
     <!-- BLE Errors -->
-    <string name="ble_error_connection">Error: %d</string>
-    <string name="ble_error_bonding">Bonding Failed</string>
+    <string name="ble_error_generic">Connection error</string>
+    <string name="ble_error_ota_mtu">MTU is too small for OTA: %d</string>
     <string name="ble_error_descriptor_write">Descriptor: %d</string>
-    <string name="ble_error_info_not_found">No Info</string>
     <string name="ble_error_mtu">MTU: %d</string>
-    <string name="ble_error_read_char">Read: %2$d</string>
-    <string name="ble_error_read_info">Rejected</string>
-    <string name="ble_error_services">Services: %d</string>
-    <string name="ble_error_write_char">Write: %2$d</string>
+    <string name="ble_error_read_char">Read: %1$d</string>
+    <string name="ble_error_write_char">Write: %1$d</string>
 
     <!-- Connection Stub -->
     <string name="btn_reset_device">Reset Device</string>
@@ -91,7 +83,6 @@
     <string name="cruise_correction">Correction</string>
     <string name="cruise_target_speed">Target Speed</string>
     <string name="cruise_base_pos">Base Position</string>
-    <string name="cruise_target_pos">Target Position</string>
     <string name="cruise_current_pos">Current Position</string>
     <string name="cruise_current_speed">Current Speed</string>
 
@@ -102,8 +93,6 @@
     <string name="system_state">System State</string>
     <string name="system_status_title">System Status</string>
     <string name="system_throttle_target">Throttle</string>
-    <string name="system_target_speed">Target Speed</string>
-    <string name="system_safety_title">Safety</string>
 
     <!-- Common -->
     <string name="common_active">Active</string>
@@ -111,10 +100,10 @@
     <string name="common_inactive">Inactive</string>
     <string name="common_refresh">Refresh</string>
     <string name="telemetry_graph_no_data">Not enough data</string>
+    <string name="telemetry_session_started">Session started at: %s</string>
     <string name="unknown">Unknown</string>
 
     <!-- System States -->
-    <string name="sys_state_calibration">Calibration</string>
     <string name="sys_state_normal">Normal</string>
     <string name="sys_state_off">Off</string>
     <string name="sys_state_update">Update</string>
@@ -125,7 +114,6 @@
     <string name="diag_title">Diagnostic Status:</string>
 
     <!-- Units -->
-    <string name="label_avg">Avg</string>
     <string name="label_max">Max</string>
     <string name="label_min">Min</string>
     <string name="unit_celsius" translatable="false">" °C"</string>
@@ -133,8 +121,6 @@
     <string name="unit_kmh">" km/h"</string>
     <string name="unit_kpa">" kPa"</string>
     <string name="unit_ma">" mA"</string>
-    <string name="unit_meters">" m"</string>
-    <string name="unit_percent" translatable="false">" %"</string>
     <string name="unit_raw_1000" translatable="false">" / 1000"</string>
     <string name="unit_raw_4095" translatable="false">" / 4095"</string>
     <string name="unit_rpm">" RPM"</string>
@@ -142,7 +128,6 @@
 
     <!-- Settings Screen -->
     <string name="btn_calibrate">Accelerator Calibration</string>
-    <string name="btn_disconnect">Disconnect Device</string>
     <string name="btn_forget">Forget Device</string>
     <string name="mode_custom">Custom</string>
     <string name="mode_normal">Normal</string>
@@ -165,10 +150,6 @@
     <string name="cruise_p" translatable="false">P</string>
     <string name="cruise_i" translatable="false">I</string>
     <string name="cruise_d" translatable="false">D</string>
-    <string name="cruise_integral_min">Integral Min</string>
-    <string name="cruise_integral_max">Integral Max</string>
-    <string name="cruise_filter_alpha">Speed filter alpha</string>
-    <string name="cruise_fade_duration">Fade duration (sec)</string>
     <string name="cruise_rpm_limit">RPM limit</string>
     <string name="cruise_speed_range">Operating speed</string>
     <string name="cruise_limiter_brake">Braking limit:</string>
@@ -176,16 +157,12 @@
 
     <!-- System Errors -->
     <string name="error_accel_init">Accelerator initialization error</string>
-    <string name="error_accel_calibrate">Accelerator calibration error</string>
     <string name="error_accel_mismatch">Accelerator channels mismatch</string>
     <string name="error_accel_read">Accelerator sensor read error</string>
-    <string name="error_bluetooth_connected">Bluetooth connection error</string>
     <string name="error_bluetooth_init">Bluetooth initialization error on controller</string>
     <string name="error_bluetooth_mtu">Bluetooth MTU setting error</string>
-    <string name="error_bluetooth_notify">Bluetooth notification setting error</string>
     <string name="error_bluetooth_power">Bluetooth power setting error</string>
     <string name="error_button_init">Button initialization error</string>
-    <string name="error_button_read">Button state read error</string>
     <string name="error_ecu_init">ECU initialization error</string>
     <string name="error_ecu_read">ECU read error</string>
     <string name="error_ecu_write">ECU write error</string>
@@ -198,20 +175,9 @@
     <string name="error_bluetooth_send">Bluetooth send failed</string>
     <string name="error_guard_lock">Guard Lock active</string>
     <string name="error_indicator_init">Indicator initialization error</string>
-    <string name="error_servo_calibrate">Servo calibration error</string>
-    <string name="error_servo_checksum">Servo checksum error</string>
-    <string name="error_servo_comms">Servo communication error</string>
-    <string name="error_servo_current">Servo current error</string>
     <string name="error_servo_init">Servo initialization error</string>
-    <string name="error_servo_mode">Invalid servo operating mode</string>
-    <string name="error_servo_overcurrent">Servo overcurrent</string>
     <string name="error_servo_overtemp">Servo overheating</string>
-    <string name="error_servo_position">Servo positioning error</string>
-    <string name="error_servo_power_fail">Servo power failure</string>
-    <string name="error_servo_protocol">Servo protocol error</string>
     <string name="error_servo_read">Servo data read error</string>
-    <string name="error_servo_speed">Servo speed error</string>
-    <string name="error_servo_torque">Servo torque error</string>
     <string name="error_servo_write">Servo data write error</string>
 
     <!-- OTA -->
@@ -219,25 +185,24 @@
     <string name="btn_done">Done</string>
     <string name="btn_download_install">Download and Install</string>
     <string name="btn_try_again">Try Again</string>
-    <string name="ota_chunk_info">Chunk %1$d of %2$d</string>
     <string name="ota_chunks_remaining">Remaining: %1$d</string>
     <string name="ota_chunks_total">Total chunks: %1$d</string>
     <string name="ota_chunks_transferred">Transferred: %1$d</string>
     <string name="ota_current_version">Current version: %s</string>
     <string name="ota_downloading_progress">Downloading firmware: %d%%</string>
     <string name="ota_error_device_firmware">Firmware error on device</string>
-    <string name="ota_error_download">Firmware download error</string>
     <string name="ota_error_download_generic">Download Error %1$d: %2$s</string>
-    <string name="ota_error_empty">Empty response from server</string>
+    <string name="ota_error_ack_timeout">Device did not acknowledge block %1$d — update aborted</string>
+    <string name="ota_error_connection_lost">Connection lost during update — reconnect and retry</string>
+    <string name="ota_error_digest_mismatch">Firmware checksum mismatch — update aborted</string>
+    <string name="ota_error_digest_missing">Release has no SHA-256 checksum — firmware cannot be verified, installation cancelled</string>
     <string name="ota_error_empty_file">Firmware file is empty</string>
-    <string name="ota_error_generic">Error: %s</string>
+    <string name="ota_error_size_mismatch">Firmware size mismatch: expected %1$d B, received %2$d B</string>
     <string name="ota_error_github_generic">GitHub API Error %1$d: %2$s</string>
     <string name="ota_error_github_rate_limit">GitHub API rate limit exceeded. Try again later.</string>
     <string name="ota_error_network">Network error: %s</string>
     <string name="ota_error_no_release">Release not found or .bin file missing</string>
-    <string name="ota_error_server">Server error: %d</string>
     <string name="ota_error_system">System error: %s</string>
-    <string name="ota_error_transmission">Data transmission error: %s</string>
     <string name="ota_firmware_size">Firmware size: %1$.2f KB</string>
     <string name="ota_release_notes">Release Notes</string>
     <string name="ota_searching">Searching for new version…</string>
@@ -254,7 +219,6 @@
     <string name="cal_hall_b">Hall B</string>
     <string name="cal_servo">Servo</string>
     <string name="cal_detected">Detected Range</string>
-    <string name="cal_current">Current Range</string>
     <string name="cal_btn_reset">Reset Detection</string>
     <string name="cal_btn_apply_auto">Apply Detected</string>
     <string name="cal_btn_save">Save Calibration</string>
@@ -266,6 +230,8 @@
 
     <!-- Notifications -->
     <string name="notif_channel_alerts">Critical Alerts</string>
+    <string name="notif_channel_alerts_desc">Critical vehicle and system alerts</string>
+    <string name="notif_channel_cruise_desc">Cruise control status updates</string>
     <string name="notif_channel_cruise">Cruise Control</string>
     <string name="notif_engine_overheat">Engine Overheat!</string>
     <string name="notif_engine_overheat_desc">Coolant temperature is too high: %d°C</string>
@@ -276,7 +242,6 @@
     <string name="notif_voltage_high">High Voltage!</string>
     <string name="notif_voltage_high_desc">Battery voltage is too high: %.1fV</string>
     <string name="notif_cruise_on">Cruise Control ON</string>
-    <string name="notif_cruise_off">Cruise Control OFF</string>
     <string name="notif_cruise_failed">Cruise Activation Failed</string>
     <string name="notif_cruise_failed_speed_low">Speed too low: %d km/h</string>
     <string name="notif_cruise_failed_speed_high">Speed too high: %d km/h</string>
@@ -294,4 +259,8 @@
     <string name="perm_desc">To work with BLE devices, the application needs permissions for scanning and connecting.</string>
     <string name="perm_btn_grant">Grant Access</string>
     <string name="perm_btn_settings">Open Settings</string>
+    <string name="demo_mode_enter">Demo mode — no controller needed</string>
+    <string name="demo_mode_banner">Demo mode: data is simulated</string>
+    <string name="demo_mode_exit">Exit</string>
+    <string name="common_back">Back</string>
 </resources>

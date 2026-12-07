@@ -18,7 +18,7 @@ fun ValueField(
     value: Float,
     label: String,
     onValueChange: (Float) -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
 ) {
     var textValue by remember(value) { mutableStateOf(value.toString()) }
 
@@ -26,7 +26,7 @@ fun ValueField(
         value = textValue,
         onValueChange = { newValue ->
             // Filter input to only allow numbers, dots, and minus sign
-            val filtered = newValue.filter { it.isDigit() || it == '.' || it == '-' }
+            val filtered = newValue.filter { it.isDigit() || (it == '.') || (it == '-') }
             textValue = filtered
 
             // Try to parse, but don't notify if it's an intermediate state
@@ -38,7 +38,7 @@ fun ValueField(
         modifier = modifier,
         keyboardOptions = KeyboardOptions(
             keyboardType = KeyboardType.Decimal,
-            autoCorrectEnabled = false
+            autoCorrectEnabled = false,
         ),
         singleLine = true,
     )
@@ -51,7 +51,7 @@ private fun ControlSliderPreview() {
         ValueField(
             value = 12.4f,
             label = "Value",
-            onValueChange = {}
+            onValueChange = {},
         )
     }
 }

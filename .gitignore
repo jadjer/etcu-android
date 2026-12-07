@@ -13,3 +13,9 @@
 .externalNativeBuild
 .cxx
 local.properties
+
+# Подпись release-сборки: ключи и пароли не должны попадать в git
+/keystore.properties
+/keystore/
+*.jks
+*.keystore

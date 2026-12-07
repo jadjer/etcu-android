@@ -4,6 +4,7 @@ import android.Manifest
 import android.content.Context
 import android.content.pm.PackageManager
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -11,6 +12,9 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalContext
 import androidx.core.content.ContextCompat
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.LifecycleEventObserver
+import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
@@ -25,6 +29,7 @@ fun AppNavGraph() {
     val appContext = LocalContext.current.applicationContext
     val app = appContext as ETCUApplication
     val navController = rememberNavController()
+    val lifecycleOwner = LocalLifecycleOwner.current
 
     val bluetoothPermissions = remember {
         arrayOf(
@@ -38,24 +43,38 @@ fun AppNavGraph() {
         mutableStateOf(checkPermissions(appContext, bluetoothPermissions))
     }
 
+    // Пользователь может выдать разрешения в системных настройках и вернуться —
+    // без перепроверки на ON_RESUME экран разрешений оставался «залипшим»
+    // до полного перезапуска приложения.
+    DisposableEffect(lifecycleOwner, appContext) {
+        val observer = LifecycleEventObserver { _, event ->
+            if (event == Lifecycle.Event.ON_RESUME) {
+                val granted = checkPermissions(appContext, bluetoothPermissions)
+                if (granted != hasPermissions) hasPermissions = granted
+            }
+        }
+
+        lifecycleOwner.lifecycle.addObserver(observer)
+        onDispose { lifecycleOwner.lifecycle.removeObserver(observer) }
+    }
+
     LaunchedEffect(hasPermissions) {
         if (hasPermissions) {
             app.container.bleRepository.autoConnect()
         }
     }
 
-    val startRoute = remember(hasPermissions) {
-        if (hasPermissions) NavScreen.Main.route else NavScreen.Permissions.route
+    val startRoute = when {
+        hasPermissions -> NavScreen.Main.route
+        else -> NavScreen.Permissions.route
     }
 
     NavHost(
         navController = navController,
-        startDestination = startRoute
+        startDestination = startRoute,
     ) {
         composable(NavScreen.Permissions.route) {
-            PermissionsScreen(
-                onPermissionsGranted = { hasPermissions = true }
-            )
+            PermissionsScreen { hasPermissions = true }
         }
 
         composable(NavScreen.Main.route) {

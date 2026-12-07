@@ -42,6 +42,7 @@ import androidx.compose.ui.text.drawText
 import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import by.jadjer.etcu.R
@@ -62,27 +63,24 @@ fun <T> StatusGraph(
     lineColor: Color = MaterialTheme.colorScheme.primary,
     selectColor: Color = MaterialTheme.colorScheme.error,
     valueRange: ClosedFloatingPointRange<Float>? = null,
-    lastUpdate: Long = 0L
+    lastUpdate: Long = 0L,
 ) {
     if (history.size < 2) {
         EmptyGraphMessage(modifier)
         return
     }
 
-    val lastTimestamp = remember(lastUpdate) { history.lastOrNull()?.timestamp ?: 0L }
-
-    val minVal = remember(lastUpdate, valueRange) {
-        valueRange?.start ?: history.minOfOrNull(selector) ?: 0f
+    // Все производные величины считаются один раз на обновление истории.
+    val window = remember(lastUpdate, valueRange) {
+        val start = history.firstOrNull()?.timestamp ?: 0L
+        val end = history.lastOrNull()?.timestamp ?: 0L
+        GraphWindow(
+            startTime = start,
+            endTime = end,
+            minValue = valueRange?.start ?: history.minOfOrNull(selector) ?: 0f,
+            maxValue = valueRange?.endInclusive ?: history.maxOfOrNull(selector) ?: 1f,
+        )
     }
-    val maxVal = remember(lastUpdate, valueRange) {
-        valueRange?.endInclusive ?: history.maxOfOrNull(selector) ?: 1f
-    }
-    val valRange = remember(maxVal, minVal) { if (maxVal == minVal) 1f else maxVal - minVal }
-
-    val startTime = remember(lastUpdate) { history.firstOrNull()?.timestamp ?: 0L }
-    val endTime = lastTimestamp
-    val totalDurationMs = remember(startTime, endTime) { endTime - startTime }
-    val graphWidth = remember(totalDurationMs) { (totalDurationMs * (10.dp.value / 1000f)).dp }
 
     val scrollState = rememberScrollState()
 
@@ -91,13 +89,14 @@ fun <T> StatusGraph(
     val textMeasurer = rememberTextMeasurer()
     val labelStyle = MaterialTheme.typography.labelSmall.copy(
         fontSize = 8.sp,
-        color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.6f)
+        color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.6f),
     )
 
     val gridColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.2f)
 
     var selectedPoint by remember { mutableStateOf<Pair<Long, Float>?>(null) }
     val timeFormat = remember { SimpleDateFormat("HH:mm:ss.SSS", Locale.getDefault()) }
+    val gridTimeFormat = remember { SimpleDateFormat("HH:mm:ss", Locale.getDefault()) }
 
     val path = remember { Path() }
 
@@ -105,13 +104,13 @@ fun <T> StatusGraph(
         Box(
             modifier = Modifier
                 .fillMaxWidth()
-                .height(20.dp), contentAlignment = Alignment.Center
+                .height(20.dp), contentAlignment = Alignment.Center,
         ) {
             if (selectedPoint != null) {
                 Text(
                     text = "${timeFormat.format(Date(selectedPoint!!.first))}: ${
                         "%.2f".format(
-                            selectedPoint!!.second
+                            selectedPoint!!.second,
                         )
                     }",
                     style = MaterialTheme.typography.labelSmall,
@@ -123,28 +122,28 @@ fun <T> StatusGraph(
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .height(220.dp)
+                .height(220.dp),
         ) {
-            YAxisLabels(minVal, maxVal, labelStyle)
+            YAxisLabels(window.minValue, window.maxValue, labelStyle)
 
             Spacer(Modifier.width(4.dp))
 
             BoxWithConstraints(
                 modifier = Modifier
                     .weight(1f)
-                    .fillMaxHeight()
+                    .fillMaxHeight(),
             ) {
                 val visibleWidth = constraints.maxWidth.toFloat()
                 Box(
                     modifier = Modifier
                         .fillMaxSize()
-                        .horizontalScroll(scrollState)
+                        .horizontalScroll(scrollState),
                 ) {
                     Canvas(
                         modifier = Modifier
-                            .width(graphWidth)
+                            .width(window.widthDp)
                             .fillMaxHeight()
-                            .pointerInput(lastUpdate, totalDurationMs, startTime) {
+                            .pointerInput(lastUpdate, window.durationMs, window.startTime) {
                                 val touchSlop = viewConfiguration.touchSlop
 
                                 awaitPointerEventScope {
@@ -170,8 +169,8 @@ fun <T> StatusGraph(
 
                                                 PointerEventType.Release -> {
                                                     if (!isMoving) {
-                                                        val clickedTime =
-                                                            startTime + (change.position.x / size.width * totalDurationMs).toLong()
+                                                        val clickedTime = window.startTime +
+                                                            ((change.position.x / size.width) * window.durationMs).toLong()
                                                         val closest =
                                                             history.minByOrNull { abs(it.timestamp - clickedTime) }
                                                         closest?.let {
@@ -183,7 +182,7 @@ fun <T> StatusGraph(
                                         }
                                     }
                                 }
-                            }
+                            },
                     ) {
                         val width = size.width
                         val height = size.height - 20.dp.toPx()
@@ -192,16 +191,17 @@ fun <T> StatusGraph(
                         val viewportEnd = viewportStart + visibleWidth
 
                         drawGraphGrid(
-                            startTime,
-                            endTime,
-                            totalDurationMs,
+                            window.startTime,
+                            window.endTime,
+                            window.durationMs,
                             width,
                             height,
                             textMeasurer,
                             labelStyle,
+                            gridTimeFormat,
                             viewportStart,
                             viewportEnd,
-                            gridColor
+                            gridColor,
                         )
 
                         path.reset()
@@ -209,28 +209,28 @@ fun <T> StatusGraph(
                             path,
                             history,
                             selector,
-                            startTime,
-                            totalDurationMs,
-                            minVal,
-                            valRange,
+                            window.startTime,
+                            window.durationMs,
+                            window.minValue,
+                            window.valueSpan,
                             width,
                             height,
                             lineColor,
                             viewportStart,
-                            viewportEnd
+                            viewportEnd,
                         )
 
-                        selectedPoint?.let { (time, value) ->
+                        selectedPoint?.let { [time, value] ->
                             drawSelectionHighlight(
                                 time,
                                 value,
-                                startTime,
-                                totalDurationMs,
-                                minVal,
-                                valRange,
+                                window.startTime,
+                                window.durationMs,
+                                window.minValue,
+                                window.valueSpan,
                                 width,
                                 height,
-                                selectColor
+                                selectColor,
                             )
                         }
                     }
@@ -240,32 +240,48 @@ fun <T> StatusGraph(
     }
 }
 
+/** Производные величины графика, посчитанные один раз на обновление истории. */
+private data class GraphWindow(
+    val startTime: Long,
+    val endTime: Long,
+    val minValue: Float,
+    val maxValue: Float,
+) {
+    val valueSpan: Float get() = if (maxValue == minValue) 1f else maxValue - minValue
+    val durationMs: Long get() = endTime - startTime
+    val widthDp: Dp get() = (durationMs * DP_PER_MS).dp
+
+    private companion object {
+        const val DP_PER_MS = 10f / 1000f
+    }
+}
+
 @Composable
 private fun EmptyGraphMessage(modifier: Modifier) {
     Box(
         modifier = modifier
             .fillMaxWidth()
             .height(220.dp),
-        contentAlignment = Alignment.Center
+        contentAlignment = Alignment.Center,
     ) {
         Text(
             stringResource(R.string.telemetry_graph_no_data),
             style = MaterialTheme.typography.bodyMedium,
-            color = MaterialTheme.colorScheme.onSurface
+            color = MaterialTheme.colorScheme.onSurface,
         )
     }
 }
 
 @Composable
 private fun AutoScrollToEnd(lastUpdate: Long, scrollState: ScrollState) {
-    var isInitial by remember { mutableStateOf(true) }
+    var isInitial by remember { mutableStateOf(value = true) }
 
     LaunchedEffect(lastUpdate) {
         if (isInitial) {
             snapshotFlow { scrollState.maxValue }.first { it > 0 }
             scrollState.scrollTo(scrollState.maxValue)
             isInitial = false
-        } else if (scrollState.value >= scrollState.maxValue - 100) {
+        } else if (scrollState.value >= (scrollState.maxValue - 100)) {
             scrollState.animateScrollTo(scrollState.maxValue)
         }
     }
@@ -279,12 +295,12 @@ private fun YAxisLabels(minVal: Float, maxVal: Float, style: TextStyle) {
             .fillMaxHeight()
             .padding(bottom = 20.dp),
         verticalArrangement = Arrangement.SpaceBetween,
-        horizontalAlignment = Alignment.End
+        horizontalAlignment = Alignment.End,
     ) {
         Text(
             "%.1f".format(maxVal),
             style = style,
-            textAlign = TextAlign.End
+            textAlign = TextAlign.End,
         )
         Text("%.1f".format((maxVal + minVal) / 2), style = style, textAlign = TextAlign.End)
         Text("%.1f".format(minVal), style = style, textAlign = TextAlign.End)
@@ -299,12 +315,12 @@ private fun DrawScope.drawGraphGrid(
     height: Float,
     textMeasurer: TextMeasurer,
     labelStyle: TextStyle,
+    labelFormat: SimpleDateFormat,
     viewportStart: Float,
     viewportEnd: Float,
-    gridColor: Color
+    gridColor: Color,
 ) {
     val tenSecondsMs = 10000L
-    val labelFormat = SimpleDateFormat("HH:mm:ss", Locale.getDefault())
     val estimatedMsPerPixel = totalDurationMs.toFloat() / width
     val minVisibleTime = startTime + (viewportStart * estimatedMsPerPixel).toLong()
     var currentGridTime =
@@ -320,15 +336,15 @@ private fun DrawScope.drawGraphGrid(
                 color = gridColor,
                 start = Offset(gridX, 0f),
                 end = Offset(gridX, height),
-                strokeWidth = 1.dp.toPx()
+                strokeWidth = 1.dp.toPx(),
             )
-            if (currentGridTime % 30000L == 0L) {
+            if ((currentGridTime % 30000L) == 0L) {
                 val timeStr = labelFormat.format(Date(currentGridTime))
                 val textLayoutResult = textMeasurer.measure(timeStr, labelStyle)
 
                 drawText(
                     textLayoutResult = textLayoutResult,
-                    topLeft = Offset(gridX - textLayoutResult.size.width / 2, height + 4.dp.toPx())
+                    topLeft = Offset(gridX - (textLayoutResult.size.width / 2), height + 4.dp.toPx()),
                 )
             }
         }
@@ -349,13 +365,13 @@ private fun <T> DrawScope.drawGraphPath(
     height: Float,
     lineColor: Color,
     viewportStart: Float,
-    viewportEnd: Float
+    viewportEnd: Float,
 ) {
     if (history.isEmpty()) return
 
     val padding = 50f
     val visibleRange = history.findVisibleIndices(
-        startTime, totalDurationMs, width, viewportStart, viewportEnd, padding
+        startTime, totalDurationMs, width, viewportStart, viewportEnd, padding,
     )
 
     if (visibleRange.isEmpty()) return
@@ -366,7 +382,7 @@ private fun <T> DrawScope.drawGraphPath(
         val record = history[i]
         val x = ((record.timestamp - startTime).toFloat() / totalDurationMs) * width
         val value = selector(record)
-        val y = height - ((value - minVal) / valRange * height)
+        val y = height - (((value - minVal) / valRange) * height)
         
         if (firstPoint) {
             path.moveTo(x, y)
@@ -385,7 +401,7 @@ private fun <T> List<HistoryRecord<T>>.findVisibleIndices(
     width: Float,
     viewportStart: Float,
     viewportEnd: Float,
-    padding: Float
+    padding: Float,
 ): IntRange {
     if (isEmpty()) return IntRange.EMPTY
     
@@ -411,16 +427,16 @@ private fun DrawScope.drawSelectionHighlight(
     valRange: Float,
     width: Float,
     height: Float,
-    lineColor: Color
+    lineColor: Color,
 ) {
     val x = ((time - startTime).toFloat() / totalDurationMs) * width
-    val y = height - ((value - minVal) / valRange * height)
+    val y = height - (((value - minVal) / valRange) * height)
 
     drawLine(
         color = lineColor.copy(alpha = 0.4f),
         start = Offset(x, 0f),
         end = Offset(x, height),
-        strokeWidth = 1.dp.toPx()
+        strokeWidth = 1.dp.toPx(),
     )
 
     drawCircle(color = lineColor, radius = 5.dp.toPx(), center = Offset(x, y))
@@ -443,7 +459,7 @@ private fun StatusGraphPreview() {
             ),
             selector = { 10f },
             valueRange = 0f..100f,
-            modifier = Modifier.padding(16.dp)
+            modifier = Modifier.padding(16.dp),
         )
     }
 }

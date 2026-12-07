@@ -8,5 +8,5 @@ data class TelemetryHistory(
     val servo: CircularHistoryBuffer<ServoTelemetry> = CircularHistoryBuffer(),
     val cruise: CircularHistoryBuffer<CruiseTelemetry> = CircularHistoryBuffer(),
     val accelerator: CircularHistoryBuffer<AcceleratorTelemetry> = CircularHistoryBuffer(),
-    val lastUpdate: Long = 0L
+    val lastUpdate: Long = 0L,
 )

@@ -22,9 +22,9 @@ data class OTAChunk(
 
     override fun hashCode(): Int {
         var result = firmwareSize.hashCode()
-        result = 31 * result + totalChunks
-        result = 31 * result + chunkIndex
-        result = 31 * result + data.contentHashCode()
+        result = (31 * result) + totalChunks
+        result = (31 * result) + chunkIndex
+        result = (31 * result) + data.contentHashCode()
         return result
     }
 }

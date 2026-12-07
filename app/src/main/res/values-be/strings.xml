@@ -11,26 +11,20 @@
     <string name="ble_state_connected_discovering">Пошук…</string>
     <string name="ble_state_connecting">Злучэнне…</string>
     <string name="ble_state_disconnected">Афлайн</string>
-    <string name="ble_state_error_protocol">Пам: Пратакол</string>
     <string name="ble_state_invalid_mac">Пам: MAC</string>
     <string name="ble_state_ota_setup">Налада OTA…</string>
-    <string name="ble_state_bonding">Спалучэнне…</string>
     <string name="ble_state_reading_settings">Налады…</string>
     <string name="ble_state_ready">Гатова</string>
-    <string name="ble_state_scanning">Пошук…</string>
     <string name="ble_state_services_discovered">Праверка…</string>
     <string name="ble_state_subscribed_reading_info">Інфа…</string>
 
     <!-- BLE Errors -->
-    <string name="ble_error_connection">Памылка: %d</string>
-    <string name="ble_error_bonding">Памылка спалучэння</string>
+    <string name="ble_error_generic">Памылка падключэння</string>
+    <string name="ble_error_ota_mtu">MTU занадта малы для OTA: %d</string>
     <string name="ble_error_descriptor_write">Дэскрыптар: %d</string>
-    <string name="ble_error_info_not_found">Няма даных</string>
     <string name="ble_error_mtu">MTU: %d</string>
-    <string name="ble_error_read_char">Чытанне: %2$d</string>
-    <string name="ble_error_read_info">Адмова</string>
-    <string name="ble_error_services">Службы: %d</string>
-    <string name="ble_error_write_char">Запіс: %2$d</string>
+    <string name="ble_error_read_char">Чытанне: %1$d</string>
+    <string name="ble_error_write_char">Запіс: %1$d</string>
 
     <!-- Connection Stub -->
     <string name="btn_reset_device">Скінуць прыладу</string>
@@ -87,7 +81,6 @@
     <string name="cruise_correction">Карэкцыя</string>
     <string name="cruise_target_speed">Мэтавая хуткасць</string>
     <string name="cruise_base_pos">Базавая пазіцыя</string>
-    <string name="cruise_target_pos">Мэтавая пазіцыя</string>
     <string name="cruise_current_pos">Бягучая пазіцыя</string>
     <string name="cruise_current_speed">Бягучая хуткасць</string>
 
@@ -98,8 +91,6 @@
     <string name="system_state">Стан сістэмы</string>
     <string name="system_status_title">Статус сістэмы</string>
     <string name="system_throttle_target">Дросель</string>
-    <string name="system_target_speed">Мэтавая хуткасць</string>
-    <string name="system_safety_title">Бяспека</string>
 
     <!-- Common -->
     <string name="common_active">Актыўна</string>
@@ -107,10 +98,10 @@
     <string name="common_inactive">Неактыўна</string>
     <string name="common_refresh">Абнавіць</string>
     <string name="telemetry_graph_no_data">Недастаткова дадзеных</string>
+    <string name="telemetry_session_started">Сесія пачалася ў %s</string>
     <string name="unknown">Невядома</string>
 
     <!-- System States -->
-    <string name="sys_state_calibration">Каліброўка</string>
     <string name="sys_state_normal">Нармальны</string>
     <string name="sys_state_off">Выключаны</string>
     <string name="sys_state_update">Абнаўленне</string>
@@ -120,19 +111,16 @@
     <string name="diag_title">Статус дыягностыкі:</string>
 
     <!-- Units -->
-    <string name="label_avg">Сяр</string>
     <string name="label_max">Макс</string>
     <string name="label_min">Мін</string>
     <string name="unit_kmh">" км/г"</string>
     <string name="unit_kpa">" кПа"</string>
     <string name="unit_ma">" мА"</string>
-    <string name="unit_meters">" м"</string>
     <string name="unit_rpm">" об/хв"</string>
     <string name="unit_v">" В"</string>
 
     <!-- Settings Screen -->
     <string name="btn_calibrate">Каліброўка акселератара</string>
-    <string name="btn_disconnect">Адключыць прыладу</string>
     <string name="btn_forget">Забыць прыладу</string>
     <string name="mode_custom">Карыстальніцкі</string>
     <string name="mode_normal">Нармальны</string>
@@ -152,10 +140,6 @@
 
     <!-- Cruise Settings -->
     <string name="cruise_settings_title">Налады круіз-кантролю</string>
-    <string name="cruise_integral_min">Мін. інтэграл</string>
-    <string name="cruise_integral_max">Макс. інтэграл</string>
-    <string name="cruise_filter_alpha">Альфа фільтра хуткасці</string>
-    <string name="cruise_fade_duration">Дліт. згасання (сек)</string>
     <string name="cruise_rpm_limit">Абмежаванне RPM</string>
     <string name="cruise_speed_range">Працоўная хуткасць</string>
     <string name="cruise_limiter_brake">Ліміт тармажэння:</string>
@@ -163,16 +147,12 @@
 
     <!-- System Errors -->
     <string name="error_accel_init">Памылка ініцыялізацыі акселератара</string>
-    <string name="error_accel_calibrate">Памылка каліброўкі акселератара</string>
     <string name="error_accel_mismatch">Разузгадненне каналаў акселератара</string>
     <string name="error_accel_read">Памылка чытання датчыка акселератара</string>
-    <string name="error_bluetooth_connected">Збой злучэння Bluetooth</string>
     <string name="error_bluetooth_init">Памылка ініцыялізацыі Bluetooth на кантролеры</string>
     <string name="error_bluetooth_mtu">Памылка налады МТU Bluetooth</string>
-    <string name="error_bluetooth_notify">Памылка налады апавяшчэнняў Bluetooth</string>
     <string name="error_bluetooth_power">Памылка налады магутнасці Bluetooth</string>
     <string name="error_button_init">Памылка ініцыялізацыі кнопак</string>
-    <string name="error_button_read">Памылка чытання стану кнопак</string>
     <string name="error_ecu_init">Памылка ініцыялізацыі ЭБУ (ECU)</string>
     <string name="error_ecu_read">Памылка чытання параметраў ЭБУ (ECU)</string>
     <string name="error_ecu_write">Памылка запісу параметраў ЭБУ (ECU)</string>
@@ -185,20 +165,9 @@
     <string name="error_bluetooth_send">Памылка адпраўкі Bluetooth</string>
     <string name="error_guard_lock">Блакіроўка абароны (Guard Lock)</string>
     <string name="error_indicator_init">Памылка ініцыялізацыі індыкатара</string>
-    <string name="error_servo_calibrate">Памылка каліброўкі сервапрывада</string>
-    <string name="error_servo_checksum">Памылка кантрольнай сумы сервапрывада</string>
-    <string name="error_servo_comms">Памылка сувязі з сервапрывадам</string>
-    <string name="error_servo_current">Памылка току сервапрывада</string>
     <string name="error_servo_init">Памылка ініцыялізацыі сервапрывада</string>
-    <string name="error_servo_mode">Няслушны рэжым працы сервапрывада</string>
-    <string name="error_servo_overcurrent">Перавышэнне дапушчальнага току сервапрывада</string>
     <string name="error_servo_overtemp">Перагрэў сервапрывада</string>
-    <string name="error_servo_position">Памылка пазіцыянавання сервапрывада</string>
-    <string name="error_servo_power_fail">Памылка сілкавання сервапрывада</string>
-    <string name="error_servo_protocol">Памылка пратаколу сервапрывада</string>
     <string name="error_servo_read">Памылка чытання дадзеных сервапрывада</string>
-    <string name="error_servo_speed">Памылка хуткасці сервапрывада</string>
-    <string name="error_servo_torque">Памылка круцільнага моманту сервапрывада</string>
     <string name="error_servo_write">Памылка запісу дадзеных сервапрывада</string>
 
     <!-- OTA -->
@@ -206,25 +175,24 @@
     <string name="btn_done">Гатова</string>
     <string name="btn_download_install">Спампаваць і ўсталяваць</string>
     <string name="btn_try_again">Паспрабаваць зноў</string>
-    <string name="ota_chunk_info">Чанк %1$d з %2$d</string>
     <string name="ota_chunks_remaining">Засталося: %1$d</string>
     <string name="ota_chunks_total">Усяго чанкаў: %1$d</string>
     <string name="ota_chunks_transferred">Перададзена: %1$d</string>
     <string name="ota_current_version">Бягучая версія: %s</string>
     <string name="ota_downloading_progress">Спампоўка прашыўкі: %d%%</string>
     <string name="ota_error_device_firmware">Памылка прашыўкі на прыладзе</string>
-    <string name="ota_error_download">Памылка спампоўкі прашыўкі</string>
     <string name="ota_error_download_generic">Памылка загрузкі %1$d: %2$s</string>
-    <string name="ota_error_empty">Пусты адказ ад сервера</string>
+    <string name="ota_error_ack_timeout">Прылада не пацвердзіла прыём блока %1$d — абнаўленне перапынена</string>
+    <string name="ota_error_connection_lost">Злучэнне страчана падчас абнаўлення — падключыцеся і паўтарыце</string>
+    <string name="ota_error_digest_mismatch">Кантрольная сума прашыўкі не супадае — абнаўленне перапынена</string>
+    <string name="ota_error_digest_missing">У рэлізе няма кантрольнай сумы SHA-256 — прашыўку нельга праверыць, усталяванне адменена</string>
     <string name="ota_error_empty_file">Файл прашыўкі пусты</string>
-    <string name="ota_error_generic">Памылка: %s</string>
+    <string name="ota_error_size_mismatch">Памер прашыўкі не супадае: чакалася %1$d Б, атрымана %2$d Б</string>
     <string name="ota_error_github_generic">Памылка GitHub API %1$d: %2$s</string>
     <string name="ota_error_github_rate_limit">Перавышаны ліміт запытаў GitHub API. Паспрабуйце пазней.</string>
     <string name="ota_error_network">Памылка сеткі: %s</string>
     <string name="ota_error_no_release">Рэліз не знойдзены або адсутнічае .bin файл</string>
-    <string name="ota_error_server">Памылка сервера: %d</string>
     <string name="ota_error_system">Сістэмная памылка: %s</string>
-    <string name="ota_error_transmission">Памылка перадачы дадзеных: %s</string>
     <string name="ota_firmware_size">Памер прашыўкі: %1$.2f КБ</string>
     <string name="ota_release_notes">Апісанне рэлізу</string>
     <string name="ota_searching">Пошук новай версіі…</string>
@@ -241,7 +209,6 @@
     <string name="cal_hall_b">Хол Б</string>
     <string name="cal_servo">Прывад</string>
     <string name="cal_detected">Выяўлены дыяпазон</string>
-    <string name="cal_current">Бягучы дыяпазон</string>
     <string name="cal_btn_reset">Скінуць пошук</string>
     <string name="cal_btn_apply_auto">Ужыць знойдзенае</string>
     <string name="cal_btn_save">Захаваць каліброўку</string>
@@ -250,6 +217,8 @@
 
     <!-- Notifications -->
     <string name="notif_channel_alerts">Крытычныя апавяшчэнні</string>
+    <string name="notif_channel_alerts_desc">Крытычныя апавяшчэнні пра аўтамабіль і сістэму</string>
+    <string name="notif_channel_cruise_desc">Статус круіз-кантролю</string>
     <string name="notif_channel_cruise">Круіз-кантроль</string>
     <string name="notif_engine_overheat">Перагрэў рухавіка!</string>
     <string name="notif_engine_overheat_desc">Тэмпература ахаладжальнай вадкасці занадта высокая: %d°C</string>
@@ -260,7 +229,6 @@
     <string name="notif_voltage_high">Высокае напружанне!</string>
     <string name="notif_voltage_high_desc">Напружанне АКБ занадта высокае: %.1fВ</string>
     <string name="notif_cruise_on">Круіз-кантроль ВКЛ</string>
-    <string name="notif_cruise_off">Круіз-кантроль ВЫКЛ</string>
     <string name="notif_cruise_failed">Памылка ўключэння круізу</string>
     <string name="notif_cruise_failed_speed_low">Занадта нізкая хуткасць: %d км/г</string>
     <string name="notif_cruise_failed_speed_high">Занадта высокая хуткасць: %d км/г</string>
@@ -278,4 +246,8 @@
     <string name="perm_desc">Для працы з BLE прыладамі дадатку неабходныя дазволы на сканаванне і падключэнне.</string>
     <string name="perm_btn_grant">Даць доступ</string>
     <string name="perm_btn_settings">Адкрыць налады</string>
+    <string name="demo_mode_enter">Дэма-рэжым — без кантролера</string>
+    <string name="demo_mode_banner">Дэма-рэжым: даныя імітуюцца</string>
+    <string name="demo_mode_exit">Выйсці</string>
+    <string name="common_back">Назад</string>
 </resources>
