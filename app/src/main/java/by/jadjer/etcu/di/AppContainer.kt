@@ -5,12 +5,12 @@ import by.jadjer.etcu.data.ble.BLEManager
 import by.jadjer.etcu.data.demo.DemoBleRepository
 import by.jadjer.etcu.data.local.DevicePreferences
 import by.jadjer.etcu.data.network.HttpGateway
-import by.jadjer.etcu.data.repository.OTARepositoryImpl
 import by.jadjer.etcu.data.repository.SwitchableBLERepository
 import by.jadjer.etcu.domain.repository.BLERepository
 import by.jadjer.etcu.domain.repository.CalibrationSafetyStore
-import by.jadjer.etcu.domain.repository.OTARepository
-import by.jadjer.etcu.ui.util.TelemetryNotificationMonitor
+import by.jadjer.etcu.features.notifications.TelemetryNotificationMonitor
+import by.jadjer.etcu.features.ota.data.OTARepositoryImpl
+import by.jadjer.etcu.features.ota.domain.OTARepository
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob

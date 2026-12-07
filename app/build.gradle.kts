@@ -3,7 +3,6 @@ import java.util.Properties
 plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.kotlin.compose)
-    alias(libs.plugins.kotlin.serialization)
 }
 
 // Реквизиты подписи лежат вне репозитория: keystore.properties + сам .jks в .gitignore.
@@ -70,6 +69,20 @@ android {
 }
 
 dependencies {
+    // Общие слои и фичи — модулями.
+    implementation(project(":core:model"))
+    implementation(project(":core:resources"))
+    implementation(project(":core:theme"))
+    implementation(project(":core:ui"))
+    implementation(project(":core:data"))
+    implementation(project(":feature:ota"))
+    implementation(project(":feature:history"))
+    implementation(project(":feature:notifications"))
+    implementation(project(":feature:device"))
+    implementation(project(":feature:scan"))
+    implementation(project(":feature:calibration"))
+    implementation(project(":feature:permission"))
+
     implementation(platform(libs.androidx.compose.bom))
     implementation(libs.androidx.activity.compose)
     implementation(libs.androidx.compose.material3)
@@ -83,8 +96,8 @@ dependencies {
     implementation(libs.androidx.lifecycle.viewmodel.compose)
     implementation(libs.androidx.lifecycle.runtime.compose)
     implementation(libs.androidx.compose.material.icons.extended)
-    implementation(libs.kotlinx.serialization.json)
 
+    testImplementation(testFixtures(project(":core:model")))
     testImplementation(libs.kotlinTest)
     testImplementation(libs.junit)
     testImplementation(libs.kotlinx.coroutines.test)

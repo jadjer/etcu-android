@@ -1,0 +1,256 @@
+<resources>
+    <!-- Navigation -->
+    <string name="nav_ecu">ЭБУ</string>
+    <string name="nav_cruise">Круиз</string>
+    <string name="nav_servo">Привод</string>
+    <string name="nav_settings">Настройки</string>
+    <string name="nav_system">Система</string>
+
+    <!-- BLE Connection States -->
+    <string name="ble_state_bluetooth_off">BT Выкл</string>
+    <string name="ble_state_connected_discovering">Поиск…</string>
+    <string name="ble_state_connecting">Соединение…</string>
+    <string name="ble_state_disconnected">Оффлайн</string>
+    <string name="ble_state_invalid_mac">Ош: MAC</string>
+    <string name="ble_state_ota_setup">Настройка OTA…</string>
+    <string name="ble_state_reading_settings">Настройки…</string>
+    <string name="ble_state_ready">Готово</string>
+    <string name="ble_state_services_discovered">Проверка…</string>
+    <string name="ble_state_subscribed_reading_info">Инфо…</string>
+
+    <!-- BLE Errors -->
+    <string name="ble_error_generic">Ошибка подключения</string>
+    <string name="ble_error_ota_mtu">MTU слишком мал для OTA: %d</string>
+    <string name="ble_error_descriptor_write">Дескриптор: %d</string>
+    <string name="ble_error_mtu">MTU: %d</string>
+    <string name="ble_error_read_char">Чтение: %1$d</string>
+    <string name="ble_error_write_char">Запись: %1$d</string>
+
+    <!-- Connection Stub -->
+    <string name="btn_reset_device">Сбросить устройство</string>
+    <string name="btn_retry">Повторить попытку</string>
+    <string name="connecting_stub_message">Пытаемся восстановить связь с вашим устройством…</string>
+
+    <!-- Scan Screen -->
+    <string name="btn_bluetooth_settings">Настройки Bluetooth</string>
+    <string name="scan_controllers_detected">Обнаруженные контроллеры</string>
+    <string name="scan_not_found">Контроллеры не найдены. Убедитесь, что устройство включено.</string>
+    <string name="scan_signal_info">Сигнал: %1$d dBm</string>
+    <string name="scan_title">Выберите устройство</string>
+
+    <!-- ECU Screen -->
+    <string name="ecu_air_temp">Темп. возд. на впуске</string>
+    <string name="ecu_battery">Напряжение АКБ</string>
+    <string name="ecu_conn_status">Связь с ЭБУ</string>
+    <string name="ecu_connected">Есть связь</string>
+    <string name="ecu_coolant_temp">Темп. охлажд. жидкости</string>
+    <string name="ecu_disconnected">Нет связи</string>
+    <string name="ecu_engine_started">Запущен</string>
+    <string name="ecu_engine_status">Двигатель</string>
+    <string name="ecu_engine_stopped">Остановлен</string>
+    <string name="ecu_map">Давление в коллекторе</string>
+    <string name="ecu_neutral_off">На передаче</string>
+    <string name="ecu_neutral_on">Нейтраль</string>
+    <string name="ecu_neutral_status">Статус нейтрали</string>
+    <string name="ecu_rpm">Обороты двигателя</string>
+    <string name="ecu_speed">Скорость</string>
+    <string name="ecu_tps">Положение TPS</string>
+
+    <!-- Servo Screen -->
+    <string name="servo_conn_status">Связь с приводом</string>
+    <string name="servo_connected">Есть связь</string>
+    <string name="servo_current">Ток</string>
+    <string name="servo_disabled">Отключен</string>
+    <string name="servo_disconnected">Нет связи</string>
+    <string name="servo_enable_status">Привод включен</string>
+    <string name="servo_enabled">Включен</string>
+    <string name="servo_motion_status">Движение</string>
+    <string name="servo_moving">В движении</string>
+    <string name="servo_position">Позиция</string>
+    <string name="servo_static">Статичен</string>
+    <string name="servo_temp">Температура</string>
+    <string name="servo_voltage">Напряжение</string>
+
+    <!-- Cruise Screen -->
+    <string name="cruise_status_title">Круиз-контроль</string>
+    <string name="cruise_enabled">Круиз включен</string>
+    <string name="cruise_disabled">Круиз выключен</string>
+    <string name="cruise_activated">Круиз активен</string>
+    <string name="cruise_inactive">Круиз неактивен</string>
+    <string name="cruise_error">Ошибка ПИД</string>
+    <string name="cruise_correction">Коррекция</string>
+    <string name="cruise_target_speed">Целевая скорость</string>
+    <string name="cruise_base_pos">Базовая позиция</string>
+    <string name="cruise_current_pos">Текущая позиция</string>
+    <string name="cruise_current_speed">Текущая скорость</string>
+
+    <!-- System Screen -->
+    <string name="system_accel">Акселератор</string>
+    <string name="system_brake">Тормоз</string>
+    <string name="system_guard">Защита</string>
+    <string name="system_state">Состояние системы</string>
+    <string name="system_status_title">Статус системы</string>
+    <string name="system_throttle_target">Дроссель</string>
+
+    <!-- Common -->
+    <string name="common_active">Активно</string>
+    <string name="common_errors">Ошибки</string>
+    <string name="common_inactive">Неактивно</string>
+    <string name="common_refresh">Обновить</string>
+    <string name="telemetry_graph_no_data">Недостаточно данных</string>
+    <string name="telemetry_session_started">Сессия началась в %s</string>
+    <string name="unknown">Неизвестно</string>
+
+    <!-- System States -->
+    <string name="sys_state_normal">Нормальный</string>
+    <string name="sys_state_off">Выключен</string>
+    <string name="sys_state_update">Обновление</string>
+
+    <!-- Diagnostics -->
+    <string name="diag_no_errors">✅ Ошибок не обнаружено</string>
+    <string name="diag_title">Статус диагностики:</string>
+
+    <!-- Units -->
+    <string name="label_max">Макс</string>
+    <string name="label_min">Мин</string>
+    <string name="unit_kmh">" км/ч"</string>
+    <string name="unit_kpa">" кПа"</string>
+    <string name="unit_ma">" мА"</string>
+    <string name="unit_rpm">" об/мин"</string>
+    <string name="unit_v">" В"</string>
+
+    <!-- Settings Screen -->
+    <string name="btn_calibrate">Калибровка акселератора</string>
+    <string name="btn_forget">Забыть устройство</string>
+    <string name="mode_custom">Пользовательский</string>
+    <string name="mode_normal">Нормальный</string>
+    <string name="mode_rain">Дождь</string>
+    <string name="mode_sport">Спорт</string>
+    <string name="settings_accel_range">Диапазон акселератора</string>
+    <string name="settings_accel_settings">Настройки акселератора</string>
+    <string name="settings_board_version">Версия платы</string>
+    <string name="settings_build_date">Дата прошивки</string>
+    <string name="settings_device_info">Информация об устройстве</string>
+    <string name="settings_device_settings">Настройки устройства</string>
+    <string name="settings_firmware_version">Версия прошивки</string>
+    <string name="settings_operating_mode">Режим работы</string>
+    <string name="settings_servo_range">Диапазон серво</string>
+    <string name="settings_servo_settings">Настройки привода</string>
+    <string name="settings_tab_accel">Акселератор</string>
+    <string name="settings_tab_cruise">Круиз</string>
+    <string name="settings_tab_device">Устройство</string>
+    <string name="settings_tab_servo">Серво</string>
+
+    <!-- Cruise Settings -->
+    <string name="cruise_settings_title">Настройки круиз-контроля</string>
+    <string name="cruise_rpm_limit">Оганичение RPM</string>
+    <string name="cruise_speed_range">Рабочая скорость</string>
+    <string name="cruise_limiter_brake">Лимит торможения:</string>
+    <string name="cruise_limiter_accel">Лимит ускорения:</string>
+
+    <!-- System Errors -->
+    <string name="error_accel_init">Ошибка инициализации акселератора</string>
+    <string name="error_accel_mismatch">Рассогласование каналов акселератора</string>
+    <string name="error_accel_read">Ошибка чтения датчика акселератора</string>
+    <string name="error_bluetooth_init">Ошибка инициализации Bluetooth на контроллере</string>
+    <string name="error_bluetooth_mtu">Ошибка настройки MTU Bluetooth</string>
+    <string name="error_bluetooth_power">Ошибка настройки мощности Bluetooth</string>
+    <string name="error_button_init">Ошибка инициализации кнопок</string>
+    <string name="error_ecu_init">Ошибка инициализации ЭБУ (ECU)</string>
+    <string name="error_ecu_read">Ошибка чтения данных ЭБУ (ECU)</string>
+    <string name="error_ecu_write">Ошибка записи данных ЭБУ (ECU)</string>
+    <string name="error_ecu_voltage">Ошибка напряжения ЭБУ (ECU)</string>
+    <string name="error_ecu_overheat">Перегрев двигателя ЭБУ (ECU)</string>
+    <string name="error_servo_encoder">Ошибка энкодера сервопривода</string>
+    <string name="error_servo_voltage">Ошибка напряжения сервопривода</string>
+    <string name="error_servo_overload">Перегрузка сервопривода</string>
+    <string name="error_bluetooth_conn">Ошибка подключения Bluetooth</string>
+    <string name="error_bluetooth_send">Ошибка отправки Bluetooth</string>
+    <string name="error_guard_lock">Блокировка защиты (Guard Lock)</string>
+    <string name="error_indicator_init">Ошибка инициализации индикатора</string>
+    <string name="error_servo_init">Ошибка инициализации сервопривода</string>
+    <string name="error_servo_overtemp">Перегрев сервопривода</string>
+    <string name="error_servo_read">Ошибка чтения данных сервопривода</string>
+    <string name="error_servo_write">Ошибка записи данных сервопривода</string>
+
+    <!-- OTA -->
+    <string name="btn_check_updates">Проверить обновления</string>
+    <string name="btn_done">Готово</string>
+    <string name="btn_download_install">Скачать и установить</string>
+    <string name="btn_try_again">Попробовать снова</string>
+    <string name="ota_chunks_remaining">Осталось: %1$d</string>
+    <string name="ota_chunks_total">Всего чанков: %1$d</string>
+    <string name="ota_chunks_transferred">Передано: %1$d</string>
+    <string name="ota_current_version">Текущая версия: %s</string>
+    <string name="ota_downloading_progress">Скачивание прошивки: %d%%</string>
+    <string name="ota_error_device_firmware">Ошибка прошивки на устройстве</string>
+    <string name="ota_error_download_generic">Ошибка загрузки %1$d: %2$s</string>
+    <string name="ota_error_ack_timeout">Устройство не подтвердило приём блока %1$d — обновление прервано</string>
+    <string name="ota_error_connection_lost">Соединение потеряно во время обновления — подключитесь и повторите</string>
+    <string name="ota_error_digest_mismatch">Контрольная сумма прошивки не совпадает — обновление прервано</string>
+    <string name="ota_error_digest_missing">В релизе нет контрольной суммы SHA-256 — прошивку нельзя проверить, установка отменена</string>
+    <string name="ota_error_empty_file">Файл прошивки пуст</string>
+    <string name="ota_error_size_mismatch">Размер прошивки не совпадает: ожидалось %1$d Б, получено %2$d Б</string>
+    <string name="ota_error_github_generic">Ошибка GitHub API %1$d: %2$s</string>
+    <string name="ota_error_github_rate_limit">Превышен лимит запросов GitHub API. Попробуйте позже.</string>
+    <string name="ota_error_network">Ошибка сети: %s</string>
+    <string name="ota_error_no_release">Релиз не найден или отсутствует .bin файл</string>
+    <string name="ota_error_system">Системная ошибка: %s</string>
+    <string name="ota_firmware_size">Размер прошивки: %1$.2f КБ</string>
+    <string name="ota_release_notes">Описание релиза</string>
+    <string name="ota_searching">Поиск новой версии…</string>
+    <string name="ota_success">Обновление успешно завершено!</string>
+    <string name="ota_title">Обновление прошивки</string>
+    <string name="ota_up_to_date">Прошивка актуальна</string>
+    <string name="ota_time_remaining">Осталось времени: %s</string>
+    <string name="ota_update_available">Доступна новая версия: %s</string>
+    <string name="ota_uploading_progress">Передача прошивки: %d%%</string>
+
+    <!-- Calibration Screen -->
+    <string name="cal_title">Калибровка</string>
+    <string name="cal_hall_a">Холл А</string>
+    <string name="cal_hall_b">Холл Б</string>
+    <string name="cal_servo">Привод</string>
+    <string name="cal_detected">Выявленный диапазон</string>
+    <string name="cal_btn_reset">Сбросить поиск</string>
+    <string name="cal_btn_apply_auto">Применить найденное</string>
+    <string name="cal_btn_save">Сохранить калибровку</string>
+    <string name="cal_min">Мин</string>
+    <string name="cal_max">Макс</string>
+
+    <!-- Notifications -->
+    <string name="notif_channel_alerts">Критические оповещения</string>
+    <string name="notif_channel_alerts_desc">Критические оповещения об автомобиле и системе</string>
+    <string name="notif_channel_cruise_desc">Статус круиз-контроля</string>
+    <string name="notif_channel_cruise">Круиз-контроль</string>
+    <string name="notif_engine_overheat">Перегрев двигателя!</string>
+    <string name="notif_engine_overheat_desc">Температура охлаждающей жидкости слишком высокая: %d°C</string>
+    <string name="notif_servo_overheat">Перегрев привода!</string>
+    <string name="notif_servo_overheat_desc">Температура привода слишком высокая: %d°C</string>
+    <string name="notif_voltage_low">Низкое напряжение!</string>
+    <string name="notif_voltage_low_desc">Напряжение АКБ низкое: %.1fВ</string>
+    <string name="notif_voltage_high">Высокое напряжение!</string>
+    <string name="notif_voltage_high_desc">Напряжение АКБ слишком высокое: %.1fВ</string>
+    <string name="notif_cruise_on">Круиз-контроль ВКЛ</string>
+    <string name="notif_cruise_failed">Ошибка включения круиза</string>
+    <string name="notif_cruise_failed_speed_low">Слишком низкая скорость: %d км/ч</string>
+    <string name="notif_cruise_failed_speed_high">Слишком высокая скорость: %d км/ч</string>
+    <string name="notif_cruise_failed_rpm_low">Слишком низкие обороты: %d</string>
+    <string name="notif_cruise_failed_rpm_high">Слишком высокие обороты: %d</string>
+    <string name="notif_cruise_failed_not_set">Скорость круиза не задана</string>
+    <string name="notif_cruise_failed_safety">Система безопасности активна</string>
+    <string name="notif_ecu_disconnected">ECU отключен!</string>
+    <string name="notif_ecu_disconnected_desc">Связь с блоком управления двигателем потеряна.</string>
+    <string name="notif_servo_disconnected">Серво отключен!</string>
+    <string name="notif_servo_disconnected_desc">Связь с сервоприводом дросселя потеряна.</string>
+
+    <!-- Permissions -->
+    <string name="perm_title">Требуется доступ к Bluetooth</string>
+    <string name="perm_desc">Для работы с BLE устройствами приложению необходимы разрешения на сканирование и подключение.</string>
+    <string name="perm_btn_grant">Предоставить доступ</string>
+    <string name="perm_btn_settings">Открыть настройки</string>
+    <string name="demo_mode_enter">Демо-режим — без контроллера</string>
+    <string name="demo_mode_banner">Демо-режим: данные имитируются</string>
+    <string name="demo_mode_exit">Выйти</string>
+    <string name="common_back">Назад</string>
+</resources>

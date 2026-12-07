@@ -24,4 +24,21 @@ dependencyResolutionManagement {
 }
 
 rootProject.name = "ETCU"
+
 include(":app")
+
+// Общие слои: модели, ресурсы, тема, дизайн-система, BLE/сеть.
+include(":core:model")
+include(":core:resources")
+include(":core:theme")
+include(":core:ui")
+include(":core:data")
+
+// Фичи — самостоятельные модули, зависят только от :core:*.
+include(":feature:ota")
+include(":feature:history")
+include(":feature:notifications")
+include(":feature:device")
+include(":feature:scan")
+include(":feature:calibration")
+include(":feature:permission")

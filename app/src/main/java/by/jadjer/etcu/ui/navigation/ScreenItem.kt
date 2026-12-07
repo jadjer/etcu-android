@@ -7,8 +7,8 @@ import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material.icons.filled.Speed
 import androidx.compose.material.icons.filled.TwoWheeler
 import androidx.compose.ui.graphics.vector.ImageVector
-import by.jadjer.etcu.R
-import by.jadjer.etcu.ui.features.main.MainNavRoutes
+import by.jadjer.etcu.core.resources.R
+import by.jadjer.etcu.ui.shell.MainNavRoutes
 
 /** Вкладки нижней навигации. Полноэкранные маршруты (OTA, калибровка) здесь не нужны. */
 sealed class ScreenItem(val titleResId: Int, val icon: ImageVector, val route: String) {

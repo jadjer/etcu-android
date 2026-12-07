@@ -4,11 +4,11 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewmodel.CreationExtras
 import by.jadjer.etcu.ETCUApplication
-import by.jadjer.etcu.ui.features.calibration.CalibrationViewModel
-import by.jadjer.etcu.ui.features.device.DeviceViewModel
-import by.jadjer.etcu.ui.features.main.MainViewModel
-import by.jadjer.etcu.ui.features.ota.OtaViewModel
-import by.jadjer.etcu.ui.features.scan.ScanViewModel
+import by.jadjer.etcu.features.calibration.CalibrationViewModel
+import by.jadjer.etcu.features.device.DeviceViewModel
+import by.jadjer.etcu.features.ota.ui.OtaViewModel
+import by.jadjer.etcu.features.scan.ScanViewModel
+import by.jadjer.etcu.ui.shell.MainViewModel
 
 object ViewModelFactory : ViewModelProvider.Factory {
 

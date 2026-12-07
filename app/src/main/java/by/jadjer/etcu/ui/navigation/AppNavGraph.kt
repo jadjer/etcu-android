@@ -21,8 +21,8 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import by.jadjer.etcu.ETCUApplication
 import by.jadjer.etcu.di.ViewModelFactory
-import by.jadjer.etcu.ui.features.main.MainScreen
-import by.jadjer.etcu.ui.features.permission.PermissionsScreen
+import by.jadjer.etcu.features.permission.PermissionsScreen
+import by.jadjer.etcu.ui.shell.MainScreen
 
 @Composable
 fun AppNavGraph() {
